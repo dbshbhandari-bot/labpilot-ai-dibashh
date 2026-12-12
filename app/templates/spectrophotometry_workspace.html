@@ -68,6 +68,202 @@
         {{ result.maximum_concentration }}
         {{ concentration_unit | default('Unit not recorded', true) }}
     </p>
+    <!-- MATHEMATICAL CALCULATIONS -->
+
+<details style="
+    margin-top: 20px;
+    padding: 20px;
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+">
+
+    <summary style="cursor: pointer; font-weight: bold;">
+        View Mathematical Calculations
+    </summary>
+
+    {% set concentrations = concentrations | map('float') | list %}
+    {% set absorbances = absorbances | map('float') | list %}
+    {% set n = concentrations | length %}
+    {% set mean_x = (concentrations | sum) / n %}
+    {% set mean_y = (absorbances | sum) / n %}
+
+
+    <h3>1. Experimental Measurements</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Standard</th>
+                <th>Concentration (x)</th>
+                <th>Absorbance (y)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for x in concentrations %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ x }}</td>
+                <td>{{ absorbances[loop.index0] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>2. Mean Concentration</h3>
+
+    <p>Formula: Mean x = Σx / n</p>
+
+    <p>
+        = ({{ concentrations | join(' + ') }}) / {{ n }}
+    </p>
+
+    <p>
+        = {{ "%.6f"|format(mean_x) }}
+    </p>
+
+    <h3>3. Mean Absorbance</h3>
+
+    <p>Formula: Mean y = Σy / n</p>
+
+    <p>
+        = ({{ absorbances | join(' + ') }}) / {{ n }}
+    </p>
+
+    <p>
+        = {{ "%.6f"|format(mean_y) }}
+    </p>
+
+    {% set ns = namespace(sxx=0, sxy=0, sse=0, sst=0) %}
+
+    {% for x in concentrations %}
+        {% set y = absorbances[loop.index0] %}
+        {% set fitted = result.slope * x + result.intercept %}
+
+        {% set ns.sxx = ns.sxx + (x - mean_x)**2 %}
+        {% set ns.sxy = ns.sxy + (x - mean_x)*(y - mean_y) %}
+        {% set ns.sse = ns.sse + (y - fitted)**2 %}
+        {% set ns.sst = ns.sst + (y - mean_y)**2 %}
+    {% endfor %}
+
+    <h3>4. Regression Slope</h3>
+
+    <p>
+        Sxx = Σ(x − Mean x)²
+        = {{ "%.6f"|format(ns.sxx) }}
+    </p>
+
+    <p>
+        Sxy = Σ[(x − Mean x)(y − Mean y)]
+        = {{ "%.6f"|format(ns.sxy) }}
+    </p>
+
+    <p>Formula: Slope = Sxy / Sxx</p>
+
+    <p>
+        = {{ "%.6f"|format(ns.sxy) }}
+        / {{ "%.6f"|format(ns.sxx) }}
+    </p>
+
+    <p>
+        <strong>
+            Slope = {{ "%.6f"|format(result.slope) }}
+        </strong>
+    </p>
+
+    <h3>5. Regression Intercept</h3>
+
+    <p>Formula: Intercept = Mean y − (Slope × Mean x)</p>
+
+    <p>
+        = {{ "%.6f"|format(mean_y) }}
+        − ({{ "%.6f"|format(result.slope) }}
+        × {{ "%.6f"|format(mean_x) }})
+    </p>
+
+    <p>
+        <strong>
+            Intercept = {{ "%.6f"|format(result.intercept) }}
+        </strong>
+    </p>
+
+    <h3>6. Coefficient of Determination (R²)</h3>
+
+    <p>
+        SSE = Σ(Measured − Predicted)²
+        = {{ "%.6f"|format(ns.sse) }}
+    </p>
+
+    <p>
+        SST = Σ(Measured − Mean y)²
+        = {{ "%.6f"|format(ns.sst) }}
+    </p>
+
+    {% if ns.sst > 0 %}
+
+        <p>Formula: R² = 1 − (SSE / SST)</p>
+
+        <p>
+            = 1 − ({{ "%.6f"|format(ns.sse) }}
+            / {{ "%.6f"|format(ns.sst) }})
+        </p>
+
+        <p>
+            <strong>
+                R² = {{ "%.6f"|format(result.r_squared) }}
+            </strong>
+        </p>
+
+    {% else %}
+
+        <p>
+            R² is mathematically undefined because
+            the measured absorbances have no variation.
+        </p>
+
+    {% endif %}
+
+    <h3>7. Unknown Sample Concentration</h3>
+
+    <p>Regression equation: A = mC + b</p>
+
+    <p>Rearranged formula: C = (A − b) / m</p>
+
+    {% set unknown_a = request.form.get(
+        'unknown_absorbance',
+        unknown_absorbance | default(none)
+    ) %}
+
+    {% if unknown_a is not none and unknown_a != '' %}
+
+        <p>
+            = ({{ unknown_a }}
+            − {{ "%.6f"|format(result.intercept) }})
+            / {{ "%.6f"|format(result.slope) }}
+        </p>
+
+    {% endif %}
+
+    <p>
+        <strong>
+            Estimated concentration =
+            {{ "%.4f"|format(result.unknown_concentration) }}
+            {{ concentration_unit | default('', true) }}
+        </strong>
+    </p>
+
+    <hr>
+
+    <small>
+        Intermediate values are rounded for display.
+        Final results use the original calculation precision.
+        This analysis does not establish experimental
+        or clinical validity.
+    </small>
+
+</details>
+
+<!-- END MATHEMATICAL CALCULATIONS -->
        {% if scientific_warnings %}
     <div style="
         padding: 16px;

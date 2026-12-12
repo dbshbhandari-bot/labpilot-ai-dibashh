@@ -1647,11 +1647,13 @@ def analyse_ast_experiment(experiment_id):
         statistics_result = analyse_ast_replicates(
             group["zones"]
         )
-
         results.append({
             "antibiotic": group["antibiotic"],
-            "statistics": statistics_result
+            "statistics": statistics_result,
+            "zones": [float(z) for z in group["zones"]],
+            "replicates": group["replicates"]
         })
+
 
     return render_template(
         "ast_statistical_analysis.html",

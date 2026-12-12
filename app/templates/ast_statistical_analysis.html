@@ -79,6 +79,160 @@
         </table>
 
     </div>
+    <!-- AST MATHEMATICAL CALCULATIONS -->
+
+<details style="
+    margin-top: 20px;
+    padding: 20px;
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+">
+
+    <summary style="cursor: pointer; font-weight: bold;">
+        View Mathematical Calculations
+    </summary>
+
+    {% for item in results %}
+
+        {% set zones = item["zones"] %}
+        {% set n = zones | length %}
+        {% set total = zones | sum %}
+        {% set mean = total / n %}
+        {% set ns = namespace(squared_sum=0) %}
+
+        <h2>{{ item["antibiotic"] }}</h2>
+
+        <h3>1. Individual Replicate Measurements</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Replicate</th>
+                    <th>Zone Diameter (mm)</th>
+                    <th>Deviation from Mean</th>
+                    <th>Squared Deviation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for zone in zones %}
+
+                    {% set deviation = zone - mean %}
+                    {% set squared = deviation ** 2 %}
+                    {% set ns.squared_sum =
+                        ns.squared_sum + squared %}
+
+                    <tr>
+                        <td>
+                            {{ item["replicates"][loop.index0] }}
+                        </td>
+                        <td>{{ zone }}</td>
+                        <td>{{ "%.6f"|format(deviation) }}</td>
+                        <td>{{ "%.6f"|format(squared) }}</td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+        <h3>2. Arithmetic Mean</h3>
+
+        <p>Formula: Mean = Σx / n</p>
+
+        <p>
+            = ({{ zones | join(' + ') }}) / {{ n }}
+        </p>
+
+        <p>
+            = {{ total }} / {{ n }}
+        </p>
+
+        <p>
+            <strong>
+                Mean = {{ "%.2f"|format(mean) }} mm
+            </strong>
+        </p>
+
+        <h3>3. Sample Variance</h3>
+
+        <p>Formula: s² = Σ(x − Mean)² / (n − 1)</p>
+
+        <p>
+            Sum of squared deviations =
+            {{ "%.6f"|format(ns.squared_sum) }}
+        </p>
+
+        <p>
+            = {{ "%.6f"|format(ns.squared_sum) }}
+            / ({{ n }} − 1)
+        </p>
+
+        {% set variance = ns.squared_sum / (n - 1) %}
+
+        <p>
+            <strong>
+                Sample variance =
+                {{ "%.6f"|format(variance) }} mm²
+            </strong>
+        </p>
+
+        <h3>4. Sample Standard Deviation</h3>
+
+        <p>Formula: SD = √Sample variance</p>
+
+        <p>
+            = √{{ "%.6f"|format(variance) }}
+        </p>
+
+        <p>
+            <strong>
+                Standard deviation =
+                {{ "%.2f"|format(
+                    item["statistics"]["standard_deviation"]
+                ) }} mm
+            </strong>
+        </p>
+
+        <h3>5. Minimum and Maximum Measurements</h3>
+
+        <p>Minimum = {{ zones | min }} mm</p>
+
+        <p>Maximum = {{ zones | max }} mm</p>
+
+        <h3>6. Measurement Range</h3>
+
+        <p>Formula: Range = Maximum − Minimum</p>
+
+        <p>
+            = {{ zones | max }} − {{ zones | min }}
+        </p>
+
+        <p>
+            <strong>
+                Range =
+                {{ "%.2f"|format(
+                    (zones | max) - (zones | min)
+                ) }} mm
+            </strong>
+        </p>
+
+        <hr>
+
+    {% endfor %}
+
+    <small>
+        Intermediate values may be rounded for display.
+        Sample standard deviation uses n − 1.
+        These calculations describe measurement variability
+        and do not establish clinical antibiotic susceptibility.
+    </small>
+
+</details>
+
+<!-- END AST MATHEMATICAL CALCULATIONS -->
 
     {% else %}
 

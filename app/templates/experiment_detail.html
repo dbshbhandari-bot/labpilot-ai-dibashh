@@ -60,26 +60,155 @@
 
     </div>
 
-    <div class="calculation-breakdown">
 
-        <h3>Calculation Breakdown</h3>
+    <!-- CFU MATHEMATICAL CALCULATIONS -->
+
+    <details style="
+        margin-top: 20px;
+        padding: 20px;
+        background-color: #eff6ff;
+        border-left: 4px solid #2563eb;
+        border-radius: 8px;
+    ">
+
+        <summary style="cursor: pointer; font-weight: bold;">
+            View Mathematical Calculations
+        </summary>
+
+        <h3>General CFU Formula</h3>
 
         <p>
-            <strong>Formula:</strong>
-            CFU/mL = Colony Count ÷ (Dilution × Volume Plated)
+            CFU/mL = Colony Count ÷
+            (Dilution × Volume Plated)
         </p>
 
-        <p>
-            <strong>Your calculation:</strong>
-            {{ result[2] }} ÷ ({{ result[3] }} × {{ result[4] }})
-        </p>
+        {% set plates = all_plates if all_plates else [result] %}
 
-        <p>
-            <strong>Result:</strong>
-            {{ scientific_cfu }} CFU/mL
-        </p>
+        {% for plate in plates %}
 
-    </div>
+            {% set colonies = plate[2] | float %}
+            {% set dilution = plate[3] | float %}
+            {% set volume = plate[4] | float %}
+
+            <hr>
+
+            <h2>
+                {{ plate[9] if plate|length > 9 and plate[9]
+                   else "Original Plate" }}
+            </h2>
+
+            <h3>1. Recorded Measurements</h3>
+
+            <p>
+                Sample:
+                {{ plate[8] if plate|length > 8 and plate[8]
+                   else "Not recorded" }}
+            </p>
+
+            <p>Colony count = {{ colonies | int }}</p>
+
+            <p>Dilution fraction = {{ dilution }}</p>
+
+            <p>Plated volume = {{ volume }} mL</p>
+
+            {% if dilution > 0 and dilution <= 1
+                  and volume > 0 and dilution * volume > 0 %}
+
+                <h3>2. Dilution Factor</h3>
+
+                <p>
+                    Formula: Dilution factor = 1 ÷ Dilution
+                </p>
+
+                <p>
+                    = 1 ÷ {{ dilution }}
+                </p>
+
+                <p>
+                    <strong>
+                        Dilution factor =
+                        {{ "{:,.6g}".format(1 / dilution) }}
+                    </strong>
+                </p>
+
+                <h3>3. Effective Original Sample Volume</h3>
+
+                <p>
+                    Formula: Effective volume =
+                    Dilution × Volume
+                </p>
+
+                <p>
+                    = {{ dilution }} × {{ volume }}
+                </p>
+
+                {% set effective_volume = dilution * volume %}
+
+                <p>
+                    <strong>
+                        Effective volume =
+                        {{ "{:.8g}".format(effective_volume) }} mL
+                    </strong>
+                </p>
+
+                <h3>4. CFU/mL Calculation</h3>
+
+                <p>
+                    Formula: CFU/mL =
+                    Colonies ÷ Effective volume
+                </p>
+
+                <p>
+                    = {{ colonies | int }} ÷
+                    ({{ dilution }} × {{ volume }})
+                </p>
+
+                <p>
+                    = {{ colonies | int }} ÷
+                    {{ "{:.8g}".format(effective_volume) }}
+                </p>
+
+                <h3>5. Final Estimated Concentration</h3>
+
+                <p>
+                    <strong>
+                        {{ "{:,.2f}".format(plate[5]) }} CFU/mL
+                    </strong>
+                </p>
+
+                <p>
+                    Scientific notation:
+                    {{ "{:.2e}".format(plate[5]) }} CFU/mL
+                </p>
+
+            {% else %}
+
+                <p style="color: #b91c1c;">
+                    Mathematical breakdown unavailable:
+                    invalid dilution or plated volume.
+                </p>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <hr>
+
+        <small>
+            Intermediate values may be rounded for display.
+            Final concentrations use the stored calculation
+            results from the Python backend.
+            Each plate is analysed independently.
+            Colony counts estimate culturable units under
+            the recorded experimental conditions.
+            Zero observed colonies does not establish
+            the complete absence of viable organisms.
+        </small>
+
+    </details>
+
+    <!-- END CFU MATHEMATICAL CALCULATIONS -->
+
 
     <div class="analysis-box">
 
@@ -96,7 +225,10 @@
     </a>
 
 </div>
+
+
 <div class="experiment-planner-card">
+
     <h2>Experiment Report</h2>
 
     <p>Download your saved measurements as a PDF report.</p>
@@ -104,7 +236,9 @@
     <a href="/experiments/{{ experiment[0] }}/report/pdf">
         Download PDF Report
     </a>
+
 </div>
+
 
 <!-- ALL PLATE RESULTS -->
 
@@ -172,7 +306,6 @@
     {% endif %}
 
 </div>
-
 
 
 <!-- ADD ANOTHER PLATE -->
