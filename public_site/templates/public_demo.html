@@ -74,7 +74,12 @@ button {cursor:pointer}
 }
 .topbar strong {font-size:16px}
 .topbar small {color:var(--muted)}
-.content {max-width:1250px;margin:auto;padding:26px}
+.content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 26px;
+}
 .hero {
   display:grid;
   grid-template-columns:1.5fr 1fr;
@@ -575,8 +580,56 @@ function analyseCFU() {
       ${metric("Mean estimated CFU/mL",fmt(avg))}
     </div>
     <h3>Individual plate analysis</h3>
-    ${table}
-    <h3>Scientific interpretation</h3>
+${table}
+
+<details class="notice">
+  <summary style="cursor:pointer;font-weight:bold;">
+    View Mathematical Calculations
+  </summary>
+
+  <p><strong>Formula:</strong></p>
+  <p>CFU/mL = Colonies × Dilution denominator ÷ Volume</p>
+
+  ${data.map(x=>`
+    <p>
+      <strong>${esc(x.id)}</strong><br>
+      CFU/mL = ${x.c} × ${x.d} ÷ ${x.v}<br>
+      = ${x.c * x.d} ÷ ${x.v}<br>
+      ≈ ${fmt(x.cfu)} CFU/mL
+    </p>
+  `).join("")}
+
+  <hr>
+
+  <p><strong>Mean estimated concentration:</strong></p>
+
+  <p>
+    Plates included: ${chosen.map(x=>esc(x.id)).join(", ")}
+  </p>
+
+  <p>
+    Mean = (${chosen.map(x=>fmt(x.cfu)).join(" + ")})
+    ÷ ${chosen.length}
+    <br>
+    ≈ ${fmt(avg)} CFU/mL
+  </p>
+
+  ${deviation===null
+    ? "<p>Sample SD: N/A (only one selected plate).</p>"
+    : `<p>
+        <strong>Sample standard deviation:</strong><br>
+        SD = √[(${chosen.map(x=>
+          `(${fmt(x.cfu)} − ${fmt(avg)})²`
+        ).join(" + ")}) ÷ ${chosen.length-1}]<br>
+        ≈ ${fmt(deviation)} CFU/mL
+      </p>`
+  }
+
+  <small>Displayed values may be rounded.</small>
+</details>
+
+<h3>Scientific interpretation</h3>
+
     <div class="notice">
       <strong>Calculation:</strong> CFU/mL = colonies × dilution denominator ÷ plated volume (mL).
       Each plate is calculated separately.
@@ -734,11 +787,59 @@ function analyseAST() {
       ${metric("Total measurements",data.reduce((s,x)=>s+x.zones.length,0))}
       ${metric("Largest mean zone",fmt(largest.m)+" mm")}
     </div>
-
     <h3>Antibiotic measurement comparison</h3>
-    ${table}
+${table}
 
-    <h3>Scientific interpretation</h3>
+<details class="notice">
+  <summary style="cursor:pointer;font-weight:bold;">
+    View Mathematical Calculations
+  </summary>
+
+  ${data.map(x=>`
+    <h3>${esc(x.name)}</h3>
+
+    <p><strong>Mean inhibition zone:</strong></p>
+    <p>
+      Mean = Sum of measurements ÷ Number of measurements
+      <br>
+      = (${x.zones.join(" + ")}) ÷ ${x.zones.length}
+      <br>
+      = ${x.zones.reduce((a,b)=>a+b,0)}
+        ÷ ${x.zones.length}
+      <br>
+      ≈ ${fmt(x.m)} mm
+    </p>
+
+    <p><strong>Sample standard deviation:</strong></p>
+
+    ${x.deviation===null
+      ? "<p>N/A — At least two measurements are required.</p>"
+      : `<p>
+          SD = √[Sum of squared deviations ÷ (n − 1)]
+          <br>
+          = √[(${x.zones.map(z=>
+            `(${z} − ${fmt(x.m)})²`
+          ).join(" + ")}) ÷ ${x.zones.length-1}]
+          <br>
+          ≈ ${fmt(x.deviation)} mm
+        </p>`
+    }
+
+    <p>
+      <strong>Range:</strong><br>
+      ${Math.max(...x.zones)} − ${Math.min(...x.zones)}
+      ≈ ${fmt(x.range)} mm
+    </p>
+
+    <hr>
+  `).join("")}
+
+  <small>Displayed values may be rounded.</small>
+</details>
+
+<h3>Scientific interpretation</h3>
+
+
     <div class="notice">
       <strong>What the analysis shows:</strong>
       The mean inhibition zone is calculated separately for each antibiotic.
@@ -929,11 +1030,131 @@ function analyseSpectro() {
 
     <h3>Calibration standards</h3>
     ${standardsTable}
-
     <h3>Unknown sample estimates</h3>
-    ${unknownTable}
+${unknownTable}
 
-    <h3>Scientific interpretation</h3>
+<details class="notice">
+  <summary style="cursor:pointer;font-weight:bold;">
+    View Mathematical Calculations
+  </summary>
+
+  <h3>1. Blank correction</h3>
+
+  <p>Corrected absorbance = Measured absorbance − Blank</p>
+  <p>Blank absorbance = ${fmt(blank)}</p>
+
+  ${standards.map((p,i)=>`
+    <p>
+      Standard ${i+1}:
+      ${rows[i].querySelector(".std-absorbance").valueAsNumber}
+      − ${fmt(blank)} ≈ ${fmt(p.y)}
+    </p>
+  `).join("")}
+
+  <h3>2. Mean concentration and absorbance</h3>
+
+  <p>
+    Mean concentration =
+    (${xs.map(x=>fmt(x)).join(" + ")})
+    ÷ ${xs.length}
+    ≈ ${fmt(mx)}
+  </p>
+
+  <p>
+    Mean corrected absorbance =
+    (${ys.map(y=>fmt(y)).join(" + ")})
+    ÷ ${ys.length}
+    ≈ ${fmt(my)}
+  </p>
+
+  <h3>3. Regression slope</h3>
+
+  <p>Sxx = Σ(x − mean x)²</p>
+  <p>
+    Sxx = ${xs.map(x=>
+      `(${fmt(x)} − ${fmt(mx)})²`
+    ).join(" + ")}
+    ≈ ${fmt(sxx)}
+  </p>
+
+  <p>Sxy = Σ[(x − mean x)(y − mean y)]</p>
+  <p>
+    Sxy = ${standards.map(p=>
+      `(${fmt(p.x)} − ${fmt(mx)}) ×
+       (${fmt(p.y)} − ${fmt(my)})`
+    ).join(" + ")}
+    ≈ ${fmt(sxy)}
+  </p>
+
+  <p>
+    Slope = Sxy ÷ Sxx<br>
+    = ${fmt(sxy)} ÷ ${fmt(sxx)}<br>
+    ≈ ${fmt(slope)}
+  </p>
+
+  <h3>4. Regression intercept</h3>
+
+  <p>
+    Intercept = Mean absorbance −
+    (Slope × Mean concentration)<br>
+    = ${fmt(my)} −
+    (${fmt(slope)} × ${fmt(mx)})<br>
+    ≈ ${fmt(intercept)}
+  </p>
+
+  <h3>5. Coefficient of determination (R²)</h3>
+
+  <p>
+    SSE = Σ(Measured − Fitted)²<br>
+    = ${standards.map((p,i)=>
+      `(${fmt(p.y)} − ${fmt(fitted[i])})²`
+    ).join(" + ")}<br>
+    ≈ ${fmt(sse)}
+  </p>
+
+  <p>
+    SST = Σ(Measured − Mean absorbance)²<br>
+    = ${ys.map(y=>
+      `(${fmt(y)} − ${fmt(my)})²`
+    ).join(" + ")}<br>
+    ≈ ${fmt(sst)}
+  </p>
+
+  ${r2===null
+    ? "<p>R² is undefined.</p>"
+    : `<p>
+        R² = 1 − (SSE ÷ SST)<br>
+        = 1 − (${fmt(sse)} ÷ ${fmt(sst)})<br>
+        ≈ ${fmt(r2)}
+      </p>`
+  }
+
+  <h3>6. Unknown sample concentration</h3>
+
+  <p>Concentration = (Corrected absorbance − Intercept) ÷ Slope</p>
+
+  ${unknowns.map((x,i)=>`
+    <p>
+      <strong>${esc(x.name)}</strong><br>
+      Corrected absorbance =
+      ${unknownRows[i].querySelector(".unknown-absorbance").valueAsNumber}
+      − ${fmt(blank)}
+      ≈ ${fmt(x.corrected)}<br>
+      Concentration =
+      (${fmt(x.corrected)} − ${fmt(intercept)})
+      ÷ ${fmt(slope)}<br>
+      ≈ ${fmt(x.concentration)} ${esc(unit)}
+    </p>
+  `).join("")}
+
+  <small>
+    Displayed intermediate values may be rounded.
+    Final results use the original calculation precision.
+  </small>
+</details>
+
+<h3>Scientific interpretation</h3>
+
     <div class="notice">
       <strong>Regression equation:</strong>
       corrected absorbance = slope × concentration + intercept.
