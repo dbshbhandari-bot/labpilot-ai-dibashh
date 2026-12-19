@@ -197,3 +197,170 @@ def test_quality_preserves_original_dataset():
 
     pd.testing.assert_frame_equal(dataset, original)
 
+
+from app.services.scientific_data_analysis import (
+    calculate_descriptive_statistics
+)
+
+
+def test_statistics_mathematical_accuracy():
+    dataset = pd.DataFrame({
+        "Temperature": [20, 22, 24, 26, 28]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+    stats = result["statistics"][0]
+
+    assert stats["count"] == 5
+    assert stats["mean"] == pytest.approx(24)
+    assert stats["median"] == pytest.approx(24)
+    assert stats["variance"] == pytest.approx(10)
+    assert stats["standard_deviation"] == pytest.approx(
+        3.1622776601683795
+    )
+    assert stats["minimum"] == 20
+    assert stats["maximum"] == 28
+    assert stats["range"] == 8
+    assert stats["q1"] == 22
+    assert stats["q3"] == 26
+    assert stats["interquartile_range"] == 4
+    assert stats["standard_error"] == pytest.approx(
+        1.4142135623730951
+    )
+    assert result["warnings"] == []
+
+
+def test_statistics_invalid_measurements():
+    dataset = pd.DataFrame({
+        "Temperature": [
+            20, 22, np.nan, 24,
+            np.inf, 26, -np.inf, 28
+        ]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+    stats = result["statistics"][0]
+
+    assert stats["count"] == 5
+    assert stats["missing_values"] == 1
+    assert stats["infinite_values"] == 2
+    assert stats["mean"] == pytest.approx(24)
+    assert stats["variance"] == pytest.approx(10)
+    assert len(result["warnings"]) == 1
+
+
+def test_statistics_single_measurement():
+    dataset = pd.DataFrame({
+        "Temperature": [24]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+    stats = result["statistics"][0]
+
+    assert stats["count"] == 1
+    assert stats["mean"] == 24
+    assert stats["range"] == 0
+    assert stats["standard_deviation"] is None
+    assert stats["variance"] is None
+    assert stats["standard_error"] is None
+    assert len(result["warnings"]) == 1
+
+
+def test_statistics_completely_invalid_data():
+    dataset = pd.DataFrame({
+        "Absorbance": [np.nan, np.inf, -np.inf]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+
+    assert result["statistics"] == []
+    assert len(result["warnings"]) == 1
+    assert "No valid numerical measurements" in (
+        result["warnings"][0]
+    )
+
+
+def test_statistics_non_numeric_data():
+    dataset = pd.DataFrame({
+        "Sample": ["A", "B", "C"],
+        "Observation": ["Clear", "Cloudy", "Yellow"]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+
+    assert result["numeric_columns"] == []
+    assert result["statistics"] == []
+    assert len(result["warnings"]) == 1
+
+
+def test_statistics_preserves_original_data():
+    dataset = pd.DataFrame({
+        "Absorbance": [
+            0.25, np.nan, 0.48, np.inf, 0.72
+        ]
+    })
+
+    original = dataset.copy(deep=True)
+
+    calculate_descriptive_statistics(dataset)
+
+    pd.testing.assert_frame_equal(dataset, original)
+
+
+def test_statistics_constant_measurements():
+    dataset = pd.DataFrame({
+        "Temperature": [37, 37, 37, 37, 37]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+    stats = result["statistics"][0]
+
+    assert stats["count"] == 5
+    assert stats["mean"] == 37
+    assert stats["variance"] == 0
+    assert stats["standard_deviation"] == 0
+    assert stats["standard_error"] == 0
+    assert stats["range"] == 0
+    assert stats["interquartile_range"] == 0
+
+
+def test_statistics_multiple_numeric_columns():
+    dataset = pd.DataFrame({
+        "Sample": ["A", "B", "C"],
+        "Temperature": [20, 25, 30],
+        "Absorbance": [0.2, 0.4, 0.6]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+
+    assert result["numeric_columns"] == [
+        "Temperature", "Absorbance"
+    ]
+
+    assert len(result["statistics"]) == 2
+
+    temperature = result["statistics"][0]
+    absorbance = result["statistics"][1]
+
+    assert temperature["mean"] == pytest.approx(25)
+    assert absorbance["mean"] == pytest.approx(0.4)
+
+def test_statistics_numerical_overflow():
+    dataset = pd.DataFrame({
+        "Measurement": [1e308, -1e308, 1e308]
+    })
+
+    result = calculate_descriptive_statistics(dataset)
+    stats = result["statistics"][0]
+
+    assert stats["count"] == 3
+    assert stats["infinite_values"] == 0
+    assert stats["variance"] is None
+    assert stats["range"] is None
+
+    assert len(result["warnings"]) == 1
+    assert "overflow" in result["warnings"][0]
+
+    assert stats["mean"] == pytest.approx(
+        3.333333333333333e307
+    )

@@ -180,3 +180,127 @@ def assess_data_quality(dataset):
     }
 
 
+def calculate_descriptive_statistics(dataset):
+    """
+    Calculate descriptive statistics for numeric columns
+    without modifying the original scientific dataset.
+    """
+    import numpy as np
+    import math
+
+    results = []
+    warnings = []
+
+    numeric_columns = dataset.select_dtypes(
+        include="number"
+    ).columns.tolist()
+
+    if not numeric_columns:
+        warnings.append(
+            "No numeric columns available for statistical analysis."
+        )
+    def safe_number(value):
+        value = float(value)
+
+        if not math.isfinite(value):
+            warning = (
+                f"{column}: One or more statistical calculations "
+                "produced non-finite results due to numerical "
+                "limitations or overflow. Affected results "
+                "are unavailable."
+            )
+
+            if warning not in warnings:
+                warnings.append(warning)
+
+            return None
+
+        return value
+
+
+    for column in numeric_columns:
+        series = dataset[column]
+
+        missing_count = int(series.isna().sum())
+        infinite_count = int(np.isinf(series).sum())
+
+        valid_values = series.replace(
+            [np.inf, -np.inf], np.nan
+        ).dropna()
+
+        count = len(valid_values)
+
+        if count == 0:
+            warnings.append(
+                f"{column}: No valid numerical measurements available."
+            )
+            continue
+
+        mean = safe_number(valid_values.mean())
+        median = safe_number(valid_values.median())
+
+        minimum = safe_number(valid_values.min())
+        maximum = safe_number(valid_values.max())
+
+        q1 = safe_number(valid_values.quantile(0.25))
+        q3 = safe_number(valid_values.quantile(0.75))
+
+        standard_deviation = None
+        variance = None
+        standard_error = None
+
+        if count >= 2:
+            standard_deviation = safe_number(
+                valid_values.std(ddof=1)
+            )
+
+            variance = safe_number(
+                valid_values.var(ddof=1)
+            )
+
+            if standard_deviation is not None:
+                standard_error = safe_number(
+                    standard_deviation / math.sqrt(count)
+                )
+
+        else:
+            warnings.append(
+                f"{column}: At least two valid measurements "
+                "are required to calculate sample standard "
+                "deviation, variance and standard error."
+            )
+
+        if missing_count > 0 or infinite_count > 0:
+            warnings.append(
+                f"{column}: {missing_count} missing and "
+                f"{infinite_count} infinite measurements "
+                "excluded from statistical calculations."
+            )
+
+        results.append({
+            "column": column,
+            "count": count,
+            "missing_values": missing_count,
+            "infinite_values": infinite_count,
+            "mean": mean,
+            "median": median,
+            "standard_deviation": standard_deviation,
+            "variance": variance,
+            "minimum": minimum,
+            "maximum": maximum,
+            "range": safe_number(maximum - minimum),
+            "q1": q1,
+            "q3": q3,
+            "interquartile_range": (
+                safe_number(q3 - q1)
+                if q1 is not None and q3 is not None
+                else None
+            ),
+            "standard_error": standard_error
+        })
+
+    return {
+        "numeric_columns": numeric_columns,
+        "statistics": results,
+        "warnings": warnings
+    }
