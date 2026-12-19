@@ -106,3 +106,94 @@ def test_maximum_column_limit():
         ValueError, match="maximum limit of 100 columns"
     ):
         load_scientific_dataset(data, "wide.csv")
+
+
+
+from app.services.scientific_data_analysis import assess_data_quality
+import numpy as np
+
+
+def test_quality_mixed_dataset():
+    dataset = pd.DataFrame({
+        "Sample": ["A", "B", "C", "D", "D"],
+        "Temperature": [37, 37, 37, 37, 37],
+        "Absorbance": [0.10, 0.25, None, 0.72, 0.72]
+    })
+
+    result = assess_data_quality(dataset)
+
+    assert result["total_rows"] == 5
+    assert result["total_columns"] == 3
+    assert result["total_cells"] == 15
+    assert result["missing_values"] == 1
+    assert result["duplicate_rows"] == 1
+    assert result["infinite_values"] == 0
+    assert result["constant_columns"] == ["Temperature"]
+    assert result["numeric_columns"] == [
+        "Temperature", "Absorbance"
+    ]
+    assert result["non_numeric_columns"] == ["Sample"]
+    assert result["completeness_percentage"] == 93.33
+    assert len(result["warnings"]) == 3
+
+
+def test_quality_infinite_values():
+    dataset = pd.DataFrame({
+        "Absorbance": [0.10, np.inf, -np.inf, 0.72, 0.95]
+    })
+
+    result = assess_data_quality(dataset)
+
+    assert result["infinite_values"] == 2
+    assert result["missing_values"] == 0
+    assert result["completeness_percentage"] == 100.0
+    assert result["constant_columns"] == []
+    assert len(result["warnings"]) == 1
+    assert "infinite" in result["warnings"][0]
+
+
+def test_quality_non_numeric_dataset():
+    dataset = pd.DataFrame({
+        "Sample": ["A", "B", "C"],
+        "Observation": ["Clear", "Cloudy", "Yellow"]
+    })
+
+    result = assess_data_quality(dataset)
+
+    assert result["numeric_columns"] == []
+    assert result["non_numeric_columns"] == [
+        "Sample", "Observation"
+    ]
+    assert result["missing_values"] == 0
+    assert len(result["warnings"]) == 1
+    assert "No numeric columns" in result["warnings"][0]
+
+
+def test_quality_clean_dataset():
+    dataset = pd.DataFrame({
+        "Time": [0, 2, 4, 6, 8],
+        "Absorbance": [0.10, 0.25, 0.48, 0.72, 0.95]
+    })
+
+    result = assess_data_quality(dataset)
+
+    assert result["missing_values"] == 0
+    assert result["duplicate_rows"] == 0
+    assert result["infinite_values"] == 0
+    assert result["constant_columns"] == []
+    assert result["completeness_percentage"] == 100.0
+    assert result["warnings"] == []
+
+
+def test_quality_preserves_original_dataset():
+    dataset = pd.DataFrame({
+        "Sample": ["A", "B", "C", "C"],
+        "Absorbance": [0.10, np.inf, None, None]
+    })
+
+    original = dataset.copy(deep=True)
+
+    assess_data_quality(dataset)
+
+    pd.testing.assert_frame_equal(dataset, original)
+
