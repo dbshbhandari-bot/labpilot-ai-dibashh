@@ -1,0 +1,603 @@
+{% macro number(value) %}
+    {% if value is none or value is undefined %}
+        N/A
+    {% elif value is integer %}
+        {{ value }}
+    {% elif value is number %}
+        {{ "%.12g"|format(value) }}
+    {% else %}
+        {{ value }}
+    {% endif %}
+{% endmacro %}
+
+
+{% if pearson_calculation is defined and pearson_calculation %}
+
+{% set p = pearson_calculation %}
+
+<div class="scientific-preview-panel">
+
+    <h2>Pearson Correlation Mathematical Transparency</h2>
+
+    <p>
+        Inspect the original paired measurements,
+        numerical transformations and mathematical
+        calculations used to determine Pearson correlation.
+    </p>
+
+    <p>
+        <strong>Variable X:</strong>
+        {{ p.variable_x }}
+    </p>
+
+    <p>
+        <strong>Variable Y:</strong>
+        {{ p.variable_y }}
+    </p>
+
+    <p>
+        <strong>Calculation status:</strong>
+        {{ p.status }}
+    </p>
+
+    <p>
+        <strong>Pearson correlation:</strong>
+        {{ number(p.correlation) }}
+    </p>
+
+    <p>
+        <strong>Direction:</strong>
+        {{ number(p.direction) }}
+    </p>
+
+    <p>
+        <strong>Strength:</strong>
+        {{ number(p.strength) }}
+    </p>
+
+    <details class="scientific-calculation-panel">
+
+        <summary>View Mathematical Calculations</summary>
+
+        <p>
+            Displayed numerical values may be rounded.
+            Calculations use the underlying numerical precision.
+        </p>
+
+        <!-- Original measurements -->
+
+        <h3>1. Original Paired Scientific Measurements</h3>
+
+        <p>
+            <strong>Total measurements:</strong>
+            {{ p.total_measurements }}
+        </p>
+
+        <p>
+            <strong>Valid measurement pairs:</strong>
+            {{ p.valid_count }}
+        </p>
+
+        <p>
+            <strong>Excluded measurement pairs:</strong>
+            {{ p.excluded_count }}
+        </p>
+
+        <p>
+            Pearson correlation requires paired measurements.
+            If either variable contains a missing or infinite
+            measurement, that entire pair is excluded.
+        </p>
+
+        <details class="scientific-calculation-panel">
+
+            <summary>View Original Valid Measurement Pairs</summary>
+
+            <p>
+                Showing the first
+                {{ p.valid_measurements[:20]|length }}
+                of {{ p.valid_count }} valid measurement pairs.
+                All valid pairs contribute to the calculation.
+            </p>
+
+            <div style="overflow-x: auto;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>{{ p.variable_x }}</th>
+                            <th>{{ p.variable_y }}</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in p.valid_measurements[:20] %}
+
+                        <tr>
+                            <td>{{ row.row_number }}</td>
+                            <td>{{ number(row.x) }}</td>
+                            <td>{{ number(row.y) }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        {% if p.excluded_count > 0 %}
+
+        <details class="scientific-calculation-panel">
+
+            <summary>View Excluded Measurement Pairs</summary>
+
+            <p>
+                Showing the first
+                {{ p.excluded_measurements[:20]|length }}
+                of {{ p.excluded_count }} excluded pairs.
+            </p>
+
+            <div style="overflow-x: auto;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>{{ p.variable_x }}</th>
+                            <th>{{ p.variable_y }}</th>
+                            <th>Exclusion Reason</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in p.excluded_measurements[:20] %}
+
+                        <tr>
+                            <td>{{ row.row_number }}</td>
+                            <td>{{ number(row.x) }}</td>
+                            <td>{{ number(row.y) }}</td>
+                            <td>{{ row.reason }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        {% endif %}
+
+
+        {% if p.status == "Completed" %}
+
+        <!-- Numerical transformations -->
+
+        <h3>2. Numerical Transformations</h3>
+
+        <p>
+            Measurements are translated and scaled to reduce
+            numerical precision loss and overflow risk.
+        </p>
+
+        <p>
+            <strong>Transformation formulas:</strong>
+        </p>
+
+        <p>
+            x′ = (x − reference X) / scale X
+        </p>
+
+        <p>
+            y′ = (y − reference Y) / scale Y
+        </p>
+
+        <p>
+            <strong>Reference X:</strong>
+            {{ number(p.reference_x) }}
+        </p>
+
+        <p>
+            <strong>Reference Y:</strong>
+            {{ number(p.reference_y) }}
+        </p>
+
+        <p>
+            <strong>Scale X:</strong>
+            {{ number(p.scale_x) }}
+        </p>
+
+        <p>
+            <strong>Scale Y:</strong>
+            {{ number(p.scale_y) }}
+        </p>
+
+        <p>
+            <strong>X substitution:</strong>
+            x′ = (x − {{ number(p.reference_x) }})
+            / {{ number(p.scale_x) }}
+        </p>
+
+        <p>
+            <strong>Y substitution:</strong>
+            y′ = (y − {{ number(p.reference_y) }})
+            / {{ number(p.scale_y) }}
+        </p>
+
+        <p>
+            For integer variables, the reference is the first
+            valid paired measurement. For floating-point
+            variables, the reference is zero.
+        </p>
+
+        <p>
+            Each scale is the maximum absolute shifted
+            measurement for that variable.
+        </p>
+
+        <p>
+            Translation and positive scaling preserve
+            Pearson correlation in exact arithmetic.
+        </p>
+
+
+        <!-- Arithmetic means -->
+
+        <h3>3. Arithmetic Means</h3>
+
+        <p>
+            <strong>Mean formula:</strong>
+            Mean = Sum of measurements / n
+        </p>
+
+        <p>
+            <strong>Number of valid pairs (n):</strong>
+            {{ p.valid_count }}
+        </p>
+
+        <p>
+            <strong>Approximate original X mean:</strong>
+            {{ number(p.mean_x) }}
+        </p>
+
+        <p>
+            <strong>Approximate original Y mean:</strong>
+            {{ number(p.mean_y) }}
+        </p>
+
+        <p>
+            <strong>Transformed X mean:</strong>
+            {{ number(p.transformed_mean_x) }}
+        </p>
+
+        <p>
+            <strong>Transformed Y mean:</strong>
+            {{ number(p.transformed_mean_y) }}
+        </p>
+
+        <p>
+            Original means are reconstructed from the
+            transformed measurements and may be approximate,
+            particularly for very large numerical values.
+        </p>
+
+
+        <!-- Deviations -->
+
+        <h3>4. Deviations and Cross-Products</h3>
+
+        <p>
+            <strong>X deviation:</strong>
+            dx = x′ − transformed X mean
+        </p>
+
+        <p>
+            <strong>Y deviation:</strong>
+            dy = y′ − transformed Y mean
+        </p>
+
+        <p>
+            <strong>Cross-product:</strong>
+            dx × dy
+        </p>
+
+        <p>
+            <strong>Squared deviations:</strong>
+            dx² and dy²
+        </p>
+
+        <details class="scientific-calculation-panel">
+
+            <summary>View Detailed Deviation Calculations</summary>
+
+            <p>
+                Showing the first
+                {{ p.deviation_rows[:20]|length }}
+                of {{ p.valid_count }} calculation rows.
+                Mathematical totals include every valid pair.
+            </p>
+
+            <div style="overflow-x: auto;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>Original X</th>
+                            <th>Original Y</th>
+                            <th>Transformed X</th>
+                            <th>Transformed Y</th>
+                            <th>dx</th>
+                            <th>dy</th>
+                            <th>dx × dy</th>
+                            <th>dx²</th>
+                            <th>dy²</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in p.deviation_rows[:20] %}
+
+                        <tr>
+
+                            <td>{{ row.row_number }}</td>
+
+                            <td>
+                                {{ number(row.original_x) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.original_y) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.transformed_x) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.transformed_y) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.deviation_x) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.deviation_y) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.cross_product) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.squared_x) }}
+                            </td>
+
+                            <td>
+                                {{ number(row.squared_y) }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+
+        <!-- Mathematical totals -->
+
+        <h3>5. Mathematical Totals</h3>
+
+        <p>
+            <strong>Sum of cross-products (Σdxdy):</strong>
+            {{ number(p.sum_cross_products) }}
+        </p>
+
+        <p>
+            <strong>Sum of squared X deviations (Σdx²):</strong>
+            {{ number(p.sum_squared_x) }}
+        </p>
+
+        <p>
+            <strong>Sum of squared Y deviations (Σdy²):</strong>
+            {{ number(p.sum_squared_y) }}
+        </p>
+
+
+        <!-- Denominator -->
+
+        <h3>6. Pearson Denominator</h3>
+
+        <p>
+            <strong>Formula:</strong>
+            √(Σdx² × Σdy²)
+        </p>
+
+        <p>
+            <strong>Numerical substitution:</strong>
+        </p>
+
+        <p>
+            √(
+            {{ number(p.sum_squared_x) }}
+            ×
+            {{ number(p.sum_squared_y) }}
+            )
+        </p>
+
+        <p>
+            <strong>Denominator:</strong>
+            {{ number(p.denominator) }}
+        </p>
+
+
+        <!-- Final calculation -->
+
+        <h3>7. Final Pearson Correlation Calculation</h3>
+
+        <p>
+            <strong>Formula:</strong>
+        </p>
+
+        <p>
+            r = Σ(dx × dy) / √(Σdx² × Σdy²)
+        </p>
+
+        <p>
+            <strong>Numerical substitution:</strong>
+        </p>
+
+        <p>
+            r = {{ number(p.sum_cross_products) }}
+            / {{ number(p.denominator) }}
+        </p>
+
+        <p>
+            <strong>Calculated Pearson coefficient:</strong>
+            {{ number(p.calculated_correlation) }}
+        </p>
+
+        <p>
+            <strong>Existing statistical engine result:</strong>
+            {{ number(p.correlation) }}
+        </p>
+
+        <p>
+            The calculated coefficient agrees with the
+            existing statistical engine within the
+            supported numerical tolerance.
+        </p>
+
+        <p>
+            The engine constrains coefficients to the
+            valid range of −1 to +1 and treats absolute
+            coefficients below 10⁻¹² as numerical zero.
+        </p>
+
+
+        <!-- Scientific interpretation -->
+
+        <h3>8. Scientific Interpretation</h3>
+
+        <p>
+            <strong>Direction:</strong>
+            {{ p.direction }}
+        </p>
+
+        <p>
+            <strong>Strength:</strong>
+            {{ p.strength }}
+        </p>
+
+        <p>
+            Pearson correlation ranges from −1 to +1.
+        </p>
+
+        <ul>
+
+            <li>
+                +1 represents a perfect positive
+                linear relationship.
+            </li>
+
+            <li>
+                −1 represents a perfect negative
+                linear relationship.
+            </li>
+
+            <li>
+                Zero represents no linear correlation,
+                but nonlinear relationships may still exist.
+            </li>
+
+        </ul>
+
+        <p>
+            Correlation strength categories are descriptive
+            conventions, not universal scientific thresholds.
+        </p>
+
+        {% else %}
+
+        <h3>Mathematical Calculation Unavailable</h3>
+
+        <p>
+            The detailed mathematical calculation could
+            not be completed for the selected variables.
+            Review the scientific warnings below.
+        </p>
+
+        {% endif %}
+
+
+        <!-- Warnings -->
+
+        {% if p.warnings %}
+
+        <h3>9. Scientific Calculation Warnings</h3>
+
+        <ul>
+
+            {% for warning in p.warnings %}
+
+            <li>{{ warning }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+        {% endif %}
+
+
+        <!-- Limitations -->
+
+        <h3>10. Scientific Limitations</h3>
+
+        <p>
+            {{ p.scientific_limitation }}
+        </p>
+
+        <p>
+            Statistical outliers are retained unless
+            explicitly excluded by the measurement
+            validation rules.
+        </p>
+
+        <p>
+            Pearson correlation alone does not establish
+            statistical significance, experimental validity
+            or a causal relationship.
+        </p>
+
+    </details>
+
+</div>
+
+{% endif %}

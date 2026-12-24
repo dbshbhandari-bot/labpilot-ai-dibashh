@@ -1,0 +1,714 @@
+{% extends "base.html" %}
+
+
+{% block content %}
+
+
+{% macro statistical_number(value, exact_value=none) -%}
+
+    {%- if value is none or value is undefined -%}
+
+        <span class="scientific-missing-value">N/A</span>
+
+    {%- elif exact_value is defined and exact_value is not none -%}
+
+        {{ exact_value }}
+
+    {%- elif value is integer -%}
+
+        {{ value }}
+
+    {%- elif value is number -%}
+
+        {{ "%.6g"|format(value) }}
+
+    {%- else -%}
+
+        {{ value }}
+
+    {%- endif -%}
+
+{%- endmacro %}
+
+
+<div class="scientific-data-workspace">
+
+    <h1>Universal Scientific Data Analysis</h1>
+
+    <p>
+        Upload, analyse and visualise scientific datasets
+        using transparent statistical methods.
+    </p>
+
+    <hr>
+
+    <section class="scientific-upload-section">
+
+        <h2>Upload Scientific Dataset</h2>
+
+        <p>
+            Upload a CSV or Excel file containing your
+            experimental measurements.
+        </p>
+
+        <form
+            action="{{ url_for('scientific_data.upload_dataset') }}"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="dataset">
+                Select scientific dataset
+            </label>
+
+            <input
+                type="file"
+                id="dataset"
+                name="dataset"
+                accept=".csv,.xlsx"
+                required
+            >
+
+            <p>Supported formats: CSV and Excel (.xlsx)</p>
+
+            <p>
+                Maximum dataset dimensions:
+                10,000 rows and 100 columns.
+            </p>
+
+            <button type="submit">
+                Upload and Analyse Dataset
+            </button>
+
+            <p>
+                Maximum file size: 5 MiB.
+                Your original scientific dataset will not be modified.
+            </p>
+
+        </form>
+
+    </section>
+
+    <hr>
+
+    <section class="scientific-analysis-section">
+
+        <!-- Dataset upload errors -->
+
+        {% if error %}
+
+        <div class="scientific-error-panel" role="alert">
+
+            <h3>Dataset Upload Unsuccessful</h3>
+
+            <p>{{ error }}</p>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Scientific dataset results -->
+
+        {% if dataset_loaded %}
+
+        <section class="scientific-results-section">
+
+            <div class="scientific-success-panel">
+
+                <h2>Dataset Successfully Loaded</h2>
+
+                <p>
+                    <strong>Dataset:</strong> {{ filename }}
+                </p>
+
+                <p>
+                    <strong>File size:</strong>
+                    {{ "%.2f"|format(file_size / 1024) }} KiB
+                </p>
+
+            </div>
+
+
+            <!-- Dataset overview -->
+
+            <h2>Scientific Dataset Overview</h2>
+
+            <div class="scientific-metrics-grid">
+
+                <div class="scientific-metric-card">
+                    <span>Total Rows</span>
+                    <h3>{{ total_rows }}</h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Total Columns</span>
+                    <h3>{{ total_columns }}</h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Total Data Cells</span>
+                    <h3>{{ quality_results.total_cells }}</h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Numerical Variables</span>
+
+                    <h3>
+                        {{ quality_results.numeric_columns|length }}
+                    </h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Non-Numerical Variables</span>
+
+                    <h3>
+                        {{ quality_results.non_numeric_columns|length }}
+                    </h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Data Completeness</span>
+
+                    <h3>
+                        {{ quality_results.completeness_percentage }}%
+                    </h3>
+                </div>
+
+            </div>
+
+
+            <!-- Scientific data quality -->
+
+            <h2>Scientific Data Quality Assessment</h2>
+
+            <div class="scientific-metrics-grid">
+
+                <div class="scientific-metric-card">
+                    <span>Missing Measurements</span>
+                    <h3>{{ quality_results.missing_values }}</h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Duplicate Records</span>
+                    <h3>{{ quality_results.duplicate_rows }}</h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Infinite Values</span>
+                    <h3>{{ quality_results.infinite_values }}</h3>
+                </div>
+
+                <div class="scientific-metric-card">
+                    <span>Constant Variables</span>
+
+                    <h3>
+                        {{ quality_results.constant_columns|length }}
+                    </h3>
+                </div>
+
+            </div>
+
+
+            <!-- Completeness visualisation -->
+
+            <div class="scientific-completeness-panel">
+
+                <h3>Dataset Completeness</h3>
+
+                <progress
+                    class="scientific-progress-bar"
+                    value="{{ quality_results.completeness_percentage }}"
+                    max="100"
+                    aria-label="Dataset completeness"
+                >
+                    {{ quality_results.completeness_percentage }}%
+                </progress>
+
+                <p>
+                    {{ quality_results.completeness_percentage }}%
+                    of dataset cells contain non-missing values.
+                </p>
+
+                <p>
+                    Completeness does not establish scientific
+                    accuracy or measurement validity.
+                </p>
+
+            </div>
+
+
+            <!-- Mathematical transparency -->
+
+            <details class="scientific-calculation-panel">
+
+                <summary>View Mathematical Calculations</summary>
+
+                <h3>Dataset Completeness Calculation</h3>
+
+                <p>
+                    Completeness (%) =
+                    (Non-missing cells / Total cells) × 100
+                </p>
+
+                <p>
+                    Total cells =
+                    {{ total_rows }} × {{ total_columns }}
+                    = {{ quality_results.total_cells }}
+                </p>
+
+                <p>
+                    Non-missing cells =
+                    {{ quality_results.total_cells }}
+                    − {{ quality_results.missing_values }}
+                    =
+                    {{ quality_results.total_cells
+                       - quality_results.missing_values }}
+                </p>
+
+                <p>
+                    Completeness =
+                    (
+                    {{ quality_results.total_cells
+                       - quality_results.missing_values }}
+                    /
+                    {{ quality_results.total_cells }}
+                    ) × 100
+                </p>
+
+                <p>
+                    <strong>
+                        Final result:
+                        {{ quality_results.completeness_percentage }}%
+                    </strong>
+                </p>
+
+                <p>
+                    The result is rounded to two decimal places.
+                    Infinite values are assessed separately and
+                    are not classified as missing values by this
+                    completeness calculation.
+                </p>
+
+            </details>
+
+
+            <!-- Scientific warnings -->
+
+            <div class="scientific-warnings-panel">
+
+                <h2>Scientific Quality Warnings</h2>
+
+                {% if quality_results.warnings %}
+
+                <ul>
+
+                    {% for warning in quality_results.warnings %}
+
+                    <li>{{ warning }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+                {% else %}
+
+                <p>
+                    No issues were identified by the current
+                    automated data quality checks.
+                </p>
+
+                {% endif %}
+
+                <p>
+                    Automated quality assessment does not replace
+                    scientific judgement or experimental validation.
+                </p>
+
+            </div>
+
+
+            <!-- Descriptive statistical analysis -->
+
+            {% if statistics_results is defined %}
+
+            <div class="scientific-preview-panel">
+
+                <h2>Descriptive Statistical Analysis</h2>
+
+                <p>
+                    Statistical analysis of numerical variables
+                    within the uploaded scientific dataset.
+                </p>
+
+                {% if statistics_results.statistics %}
+
+                <div class="scientific-table-wrapper">
+
+                    <table class="scientific-data-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Scientific Variable</th>
+                                <th>Valid Measurements</th>
+                                <th>Missing Values</th>
+                                <th>Infinite Values</th>
+                                <th>Mean</th>
+                                <th>Median</th>
+                                <th>Standard Deviation</th>
+                                <th>Variance</th>
+                                <th>Minimum</th>
+                                <th>Maximum</th>
+                                <th>Range</th>
+                                <th>Q1</th>
+                                <th>Q3</th>
+                                <th>IQR</th>
+                                <th>Standard Error</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for result in statistics_results.statistics %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>{{ result.column }}</strong>
+                                </td>
+
+                                <td>{{ result.count }}</td>
+
+                                <td>{{ result.missing_values }}</td>
+
+                                <td>{{ result.infinite_values }}</td>
+
+                                {% for metric in [
+                                    "mean",
+                                    "median",
+                                    "standard_deviation",
+                                    "variance",
+                                    "minimum",
+                                    "maximum",
+                                    "range",
+                                    "q1",
+                                    "q3",
+                                    "interquartile_range",
+                                    "standard_error"
+                                ] %}
+
+                                <td>
+
+                                    {% set exact_value = result.get(
+                                        "exact_" ~ metric,
+                                        none
+                                    ) %}
+
+                                    {{ statistical_number(
+                                        result[metric],
+                                        exact_value
+                                    ) }}
+
+                                </td>
+
+                                {% endfor %}
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p>
+                    Decimal results are displayed using up to
+                    six significant digits for readability.
+                    Exact integer values are displayed without
+                    significant-digit rounding.
+                </p>
+
+                <p>
+                    Where available, exact rational results
+                    are displayed as fractions to preserve
+                    mathematical precision.
+                </p>
+
+                <p>
+                    Display rounding does not modify the
+                    underlying statistical calculations.
+                    N/A indicates that a statistical result
+                    is unavailable.
+                </p>
+
+                <p>
+                    Missing and infinite measurements are excluded
+                    from the statistical calculations.
+                    Duplicate records are retained.
+                </p>
+
+                <p>
+                    Standard deviation and variance use sample-based
+                    calculations with n − 1 degrees of freedom.
+                </p>
+
+                {% else %}
+
+                <p>
+                    No numerical variables with valid measurements
+                    are available for descriptive statistical analysis.
+                </p>
+
+                {% endif %}
+
+                {% if statistics_results.warnings %}
+
+                <div class="scientific-warnings-panel">
+
+                    <h3>Statistical Analysis Warnings</h3>
+
+                    <ul>
+
+                        {% for warning in statistics_results.warnings %}
+
+                        <li>{{ warning }}</li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+                {% endif %}
+
+                <p>
+                    Statistical results must be interpreted in the
+                    context of the experimental methodology.
+                    Standard error assumes independent observations
+                    when used to estimate uncertainty in the mean.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Scientific mathematical transparency -->
+
+            {% include "scientific_calculation_details.html" %}
+
+
+            <!-- Advanced statistical analysis -->
+
+            {% include "scientific_advanced_results.html" %}
+
+
+            <!-- Pearson correlation calculations -->
+
+            {% include "scientific_pearson_calculations.html" %}
+
+
+            <!-- Interactive scientific graphs -->
+
+            {% include "scientific_graphs.html" %}
+
+
+            <!-- Scientific graph mathematical transparency -->
+
+            {% include "scientific_graph_calculations.html" %}
+
+
+            <!-- Dataset preview -->
+
+            <div class="scientific-preview-panel">
+
+                <h2>Scientific Dataset Preview</h2>
+
+                <p>
+                    Displaying the first {{ preview_rows|length }}
+                    rows of {{ total_rows }} total rows.
+                </p>
+
+                <div class="scientific-table-wrapper">
+
+                    <table class="scientific-data-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Row</th>
+
+                                {% for column in column_names %}
+
+                                <th>{{ column }}</th>
+
+                                {% endfor %}
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in preview_rows %}
+
+                            <tr>
+
+                                <td>{{ loop.index }}</td>
+
+                                {% for value in row %}
+
+                                <td>
+
+                                    {% if value is none %}
+
+                                    <span class="scientific-missing-value">
+                                        Missing
+                                    </span>
+
+                                    {% else %}
+
+                                    {{ value }}
+
+                                    {% endif %}
+
+                                </td>
+
+                                {% endfor %}
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- Scientific analysis capabilities -->
+
+        <h2>Scientific Analysis Capabilities</h2>
+
+        <div class="scientific-analysis-grid">
+
+            <div class="scientific-analysis-card">
+
+                <h3>Data Quality Assessment</h3>
+
+                <p>
+                    Identify missing measurements, duplicate
+                    records and potential data quality issues.
+                </p>
+
+            </div>
+
+            <div class="scientific-analysis-card">
+
+                <h3>Descriptive Statistics</h3>
+
+                <p>
+                    Calculate mean, median, standard deviation,
+                    variance, quartiles and standard error.
+                </p>
+
+            </div>
+
+            <div class="scientific-analysis-card">
+
+                <h3>Correlation Analysis</h3>
+
+                <p>
+                    Examine linear relationships between
+                    numerical scientific variables.
+                </p>
+
+            </div>
+
+            <div class="scientific-analysis-card">
+
+                <h3>Outlier Detection</h3>
+
+                <p>
+                    Identify potential statistical outliers
+                    using IQR and Z-score methods.
+                </p>
+
+            </div>
+
+            <div class="scientific-analysis-card">
+
+                <h3>Scientific Visualisation</h3>
+
+                <p>
+                    Generate histograms, box plots, scatter
+                    plots, line graphs and correlation heatmaps.
+                </p>
+
+            </div>
+
+            <div class="scientific-analysis-card">
+
+                <h3>Mathematical Transparency</h3>
+
+                <p>
+                    Examine formulas, original measurements,
+                    intermediate calculations and scientific
+                    limitations.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <hr>
+
+
+    <!-- Scientific responsibility -->
+
+    <section class="scientific-limitations">
+
+        <h2>Scientific Responsibility</h2>
+
+        <p>
+            LabPilot AI supports scientific research,
+            education and experimental data analysis.
+        </p>
+
+        <p>
+            Statistical results must be interpreted within
+            the context of the experimental methodology.
+            Correlation does not establish causation, and
+            statistical outliers are not necessarily errors.
+        </p>
+
+        <p>
+            This workspace is not intended for clinical
+            diagnosis or treatment decisions.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,573 @@
+
+/* =========================================
+   LABPILOT AI - SCIENTIFIC DATA WORKSPACE
+   ========================================= */
+
+.scientific-data-workspace {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 8px 0 30px;
+    color: #13233e;
+}
+
+.scientific-data-workspace * {
+    box-sizing: border-box;
+}
+
+.scientific-data-workspace h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.5px;
+}
+
+.scientific-data-workspace h2 {
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+.scientific-data-workspace p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.scientific-data-workspace hr {
+    display: none;
+}
+
+/* Dataset upload section */
+
+.scientific-upload-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 30px;
+    margin: 28px 0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.scientific-upload-section form {
+    background: #f8faff;
+    border: 2px dashed #b9cbea;
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.scientific-upload-section label {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    color: #13233e;
+}
+
+.scientific-upload-section input[type="file"] {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto 18px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.scientific-upload-section
+input[type="file"]::file-selector-button {
+    background: #e8effc;
+    color: #1d4ed8;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-right: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.scientific-upload-section button {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.scientific-upload-section button:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.scientific-upload-section button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* Scientific analysis cards */
+
+.scientific-analysis-section {
+    margin: 32px 0;
+}
+
+.scientific-analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.scientific-analysis-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #2563eb;
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 190px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.scientific-analysis-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.scientific-analysis-card h3 {
+    font-size: 17px;
+    margin: 12px 0;
+    font-weight: 600;
+    color: #13233e;
+}
+
+.scientific-analysis-card p {
+    margin-bottom: 0;
+}
+
+.scientific-analysis-card::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #eff6ff;
+    border-radius: 10px;
+    font-size: 25px;
+}
+
+.scientific-analysis-card:nth-child(1) {
+    border-top-color: #059669;
+}
+
+.scientific-analysis-card:nth-child(1)::before {
+    content: "🛡️";
+    background: #ecfdf5;
+}
+
+.scientific-analysis-card:nth-child(2)::before {
+    content: "📊";
+}
+
+.scientific-analysis-card:nth-child(3) {
+    border-top-color: #7c3aed;
+}
+
+.scientific-analysis-card:nth-child(3)::before {
+    content: "📈";
+    background: #f5f3ff;
+}
+
+.scientific-analysis-card:nth-child(4) {
+    border-top-color: #d97706;
+}
+
+.scientific-analysis-card:nth-child(4)::before {
+    content: "🔍";
+    background: #fffbeb;
+}
+
+.scientific-analysis-card:nth-child(5) {
+    border-top-color: #0891b2;
+}
+
+.scientific-analysis-card:nth-child(5)::before {
+    content: "📉";
+    background: #ecfeff;
+}
+
+.scientific-analysis-card:nth-child(6) {
+    border-top-color: #475569;
+}
+
+.scientific-analysis-card:nth-child(6)::before {
+    content: "🧮";
+    background: #f1f5f9;
+}
+
+/* Scientific responsibility */
+
+.scientific-limitations {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 30px;
+}
+
+.scientific-limitations h2 {
+    font-size: 18px;
+}
+
+.scientific-limitations p:last-child {
+    margin-bottom: 0;
+}
+
+/* Keyboard accessibility */
+
+.scientific-data-workspace input:focus-visible,
+.scientific-data-workspace button:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+    .scientific-analysis-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .scientific-analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scientific-data-workspace h1 {
+        font-size: 24px;
+    }
+
+    .scientific-upload-section {
+        padding: 18px;
+    }
+
+    .scientific-upload-section form {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scientific-analysis-card {
+        transition: none;
+    }
+
+    .scientific-analysis-card:hover {
+        transform: none;
+    }
+}
+
+/* =========================================
+   SCIENTIFIC DATA RESULTS DASHBOARD
+   ========================================= */
+
+.scientific-results-section {
+    margin: 30px 0;
+}
+
+.scientific-results-section h2 {
+    margin-top: 28px;
+    margin-bottom: 18px;
+}
+
+/* Successful dataset upload */
+
+.scientific-success-panel {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 5px solid #16a34a;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 28px;
+}
+
+.scientific-success-panel h2 {
+    color: #166534;
+    margin: 0 0 12px;
+}
+
+.scientific-success-panel p {
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Upload errors */
+
+.scientific-error-panel {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 5px solid #dc2626;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 24px 0;
+}
+
+.scientific-error-panel h3 {
+    color: #991b1b;
+    margin: 0 0 10px;
+}
+
+.scientific-error-panel p {
+    color: #991b1b;
+    overflow-wrap: anywhere;
+}
+
+/* Scientific metric cards */
+
+.scientific-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.scientific-metric-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    min-height: 115px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+
+.scientific-metric-card span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.scientific-metric-card h3 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #13233e;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Dataset completeness graph */
+
+.scientific-completeness-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+.scientific-completeness-panel h3 {
+    margin: 0 0 20px;
+    font-size: 18px;
+}
+
+.scientific-progress-bar {
+    display: block;
+    width: 100%;
+    height: 20px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    appearance: none;
+    background: #e2e8f0;
+    accent-color: #2563eb;
+}
+
+.scientific-progress-bar::-webkit-progress-bar {
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+.scientific-progress-bar::-webkit-progress-value {
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #38bdf8
+    );
+    border-radius: 20px;
+}
+
+.scientific-progress-bar::-moz-progress-bar {
+    background: #2563eb;
+    border-radius: 20px;
+}
+
+/* Mathematical transparency */
+
+.scientific-calculation-panel {
+    background: #ffffff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 24px 0;
+}
+
+.scientific-calculation-panel summary {
+    color: #1d4ed8;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 5px 0;
+}
+
+.scientific-calculation-panel[open] summary {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+}
+
+.scientific-calculation-panel summary:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 4px;
+}
+
+.scientific-calculation-panel h3 {
+    font-size: 17px;
+    margin-top: 20px;
+}
+
+.scientific-calculation-panel p {
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+/* Scientific quality warnings */
+
+.scientific-warnings-panel {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 5px solid #d97706;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+.scientific-warnings-panel h2 {
+    color: #92400e;
+    margin-top: 0;
+}
+
+.scientific-warnings-panel ul {
+    padding-left: 22px;
+}
+
+.scientific-warnings-panel li {
+    color: #78350f;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+/* Scientific dataset preview */
+
+.scientific-preview-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+    min-width: 0;
+}
+
+.scientific-preview-panel h2 {
+    margin-top: 0;
+}
+
+.scientific-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-top: 18px;
+}
+
+.scientific-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.scientific-data-table th {
+    background: #13233e;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 14px 18px;
+    white-space: nowrap;
+}
+
+.scientific-data-table td {
+    padding: 13px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    max-width: 350px;
+    overflow-wrap: anywhere;
+}
+
+.scientific-data-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.scientific-data-table tbody tr:hover {
+    background: #eff6ff;
+}
+
+.scientific-data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.scientific-missing-value {
+    background: #fef2f2;
+    color: #b91c1c;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Responsive results layout */
+
+@media (max-width: 1100px) {
+    .scientific-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .scientific-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scientific-metric-card {
+        padding: 18px;
+    }
+
+    .scientific-preview-panel,
+    .scientific-calculation-panel,
+    .scientific-warnings-panel {
+        padding: 16px;
+    }
+}

@@ -1,0 +1,634 @@
+{% macro number(value) -%}
+    {%- if value is none or value is undefined -%}
+        N/A
+    {%- elif value is integer -%}
+        {{ value }}
+    {%- elif value is number -%}
+        {{ "%.12g"|format(value) }}
+    {%- else -%}
+        {{ value }}
+    {%- endif -%}
+{%- endmacro %}
+
+
+{% macro precise_number(value, exact_value=none) -%}
+    {%- if exact_value is defined and exact_value is not none -%}
+        {{ exact_value }}
+    {%- else -%}
+        {{ number(value) }}
+    {%- endif -%}
+{%- endmacro %}
+
+
+{% if calculation_results is defined and calculation_results %}
+
+<section class="scientific-preview-panel">
+
+    <h2>Scientific Mathematical Transparency</h2>
+
+    <p>
+        Examine the original measurements, mathematical
+        formulas, intermediate calculations and final results
+        used in scientific statistical analysis.
+    </p>
+
+    <p>
+        Displayed decimal values may be rounded for readability.
+        Where available, exact rational values are displayed
+        as fractions to preserve mathematical precision.
+        Calculations use the underlying numerical values.
+    </p>
+
+    {% for result in calculation_results %}
+
+    <h3>Scientific Variable: {{ result.column }}</h3>
+
+    <p>
+        To examine another numerical variable, change the
+        primary variable in Scientific Graph Configuration.
+    </p>
+
+    {% set mean = result.mean %}
+    {% set median = result.median %}
+    {% set variance = result.variance %}
+    {% set spread = result.range %}
+    {% set quartiles = result.quartiles %}
+    {% set sem = result.standard_error %}
+
+    <details class="scientific-calculation-panel">
+
+        <summary>View Mathematical Calculations</summary>
+
+        <!-- Original scientific measurements -->
+
+        <h3>1. Original Scientific Measurements</h3>
+
+        <p>Total measurements: {{ mean.total_measurements }}</p>
+        <p>Valid measurements: {{ mean.valid_count }}</p>
+        <p>Excluded measurements: {{ mean.excluded_count }}</p>
+        <p>Missing measurements: {{ mean.missing_count }}</p>
+        <p>Infinite measurements: {{ mean.infinite_count }}</p>
+
+        <details>
+
+            <summary>View Original Valid Measurements</summary>
+
+            <div style="overflow-x: auto; max-height: 400px;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>Measurement</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for measurement in mean.valid_measurements %}
+
+                        <tr>
+                            <td>{{ measurement.row_number }}</td>
+                            <td>{{ number(measurement.value) }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        {% if mean.excluded_measurements %}
+
+        <details>
+
+            <summary>View Excluded Measurements</summary>
+
+            <div style="overflow-x: auto; max-height: 400px;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>Value</th>
+                            <th>Reason for Exclusion</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for measurement in mean.excluded_measurements %}
+
+                        <tr>
+                            <td>{{ measurement.row_number }}</td>
+                            <td>{{ number(measurement.value) }}</td>
+                            <td>{{ measurement.reason }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        {% endif %}
+
+        <p>
+            Statistical outliers and repeated valid measurements
+            are not automatically removed.
+        </p>
+
+        <hr>
+
+        <!-- Arithmetic mean -->
+
+        <h3>2. Arithmetic Mean</h3>
+
+        <p><strong>Formula:</strong> x̄ = Σx / n</p>
+
+        <p>
+            Σx represents the sum of valid measurements.
+            n represents the number of valid measurements.
+        </p>
+
+        {% if mean.status == "Completed" %}
+
+        <p>
+            Sum of measurements:
+            {{ number(mean.sum_of_measurements) }}
+        </p>
+
+        <p>Sample size: {{ mean.valid_count }}</p>
+
+        <p>
+            x̄ = {{ number(mean.sum_of_measurements) }}
+            / {{ mean.valid_count }}
+        </p>
+
+        <p>
+            <strong>
+                Calculated Mean:
+                {{ precise_number(mean.mean, mean.exact_mean) }}
+            </strong>
+        </p>
+
+        {% else %}
+
+        <p>Arithmetic mean is unavailable.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Median -->
+
+        <h3>3. Median</h3>
+
+        <p>
+            The median is the middle measurement after
+            arranging valid measurements in ascending order.
+        </p>
+
+        {% if median.status == "Completed" %}
+
+        <details>
+
+            <summary>View Sorted Measurements</summary>
+
+            <div style="overflow-x: auto; max-height: 400px;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Sorted Position</th>
+                            <th>Original Data Row</th>
+                            <th>Measurement</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for measurement in median.sorted_measurements %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ measurement.row_number }}</td>
+                            <td>{{ number(measurement.value) }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        <p><strong>Formula:</strong> {{ median.formula }}</p>
+
+        <p>
+            Middle positions:
+            {{ median.middle_positions | join(", ") }}
+        </p>
+
+        <p>
+            Middle measurements:
+
+            {% for value in median.middle_values %}
+                {{ number(value) }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+
+        {% if median.middle_values | length == 2 %}
+
+        <p>
+            Median =
+            ({{ number(median.middle_values[0]) }}
+            + {{ number(median.middle_values[1]) }}) / 2
+        </p>
+
+        {% endif %}
+
+        <p>
+            <strong>
+                Calculated Median:
+                {{ precise_number(median.median, median.exact_median) }}
+            </strong>
+        </p>
+
+        {% else %}
+
+        <p>Median is unavailable.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Variance and standard deviation -->
+
+        <h3>4. Sample Variance and Standard Deviation</h3>
+
+        <p>
+            <strong>Variance formula:</strong>
+            s² = Σ(x − x̄)² / (n − 1)
+        </p>
+
+        <p>
+            <strong>Standard deviation formula:</strong>
+            s = √s²
+        </p>
+
+        <p>
+            x represents an individual measurement.
+            x̄ represents the arithmetic mean.
+            n − 1 represents the sample degrees of freedom.
+        </p>
+
+        {% if variance.status == "Completed" %}
+
+        <p>
+            Mean:
+            {{ precise_number(variance.mean, variance.exact_mean) }}
+        </p>
+
+        {% if variance.precision_method %}
+
+        <p>
+            <strong>Numerical precision method:</strong>
+            {{ variance.precision_method }}
+        </p>
+
+        {% endif %}
+
+        <details>
+
+            <summary>View Deviations and Squared Deviations</summary>
+
+            <div style="overflow-x: auto; max-height: 400px;">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>Measurement</th>
+                            <th>Deviation (x − x̄)</th>
+                            <th>Squared Deviation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in variance.deviation_rows %}
+
+                        <tr>
+                            <td>{{ row.row_number }}</td>
+                            <td>{{ number(row.value) }}</td>
+                            <td>{{ number(row.deviation) }}</td>
+                            <td>{{ number(row.squared_deviation) }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        <p>
+            Sum of squared deviations:
+            {{ number(variance.sum_squared_deviations) }}
+        </p>
+
+        <p>
+            Degrees of freedom:
+            {{ variance.degrees_of_freedom }}
+        </p>
+
+        <p>
+            s² = {{ number(variance.sum_squared_deviations) }}
+            / {{ variance.degrees_of_freedom }}
+        </p>
+
+        <p>
+            <strong>
+                Sample Variance:
+                {{ number(variance.variance) }}
+            </strong>
+        </p>
+
+        <p>
+            s = √{{ number(variance.variance) }}
+        </p>
+
+        <p>
+            <strong>
+                Standard Deviation:
+                {{ number(variance.standard_deviation) }}
+            </strong>
+        </p>
+
+        {% else %}
+
+        <p>Variance and standard deviation are unavailable.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Minimum, maximum and range -->
+
+        <h3>5. Minimum, Maximum and Range</h3>
+
+        <p>
+            <strong>Formula:</strong>
+            Range = Maximum − Minimum
+        </p>
+
+        {% if spread.status == "Completed" %}
+
+        <p>Minimum: {{ number(spread.minimum) }}</p>
+
+        <p>
+            Minimum data rows:
+            {{ spread.minimum_rows | join(", ") }}
+        </p>
+
+        <p>Maximum: {{ number(spread.maximum) }}</p>
+
+        <p>
+            Maximum data rows:
+            {{ spread.maximum_rows | join(", ") }}
+        </p>
+
+        <p>
+            Range = {{ number(spread.maximum) }}
+            − {{ number(spread.minimum) }}
+        </p>
+
+        <p>
+            <strong>
+                Calculated Range:
+                {{ number(spread.range) }}
+            </strong>
+        </p>
+
+        {% else %}
+
+        <p>Range calculation is unavailable.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Quartiles and IQR -->
+
+        <h3>6. Quartiles and Interquartile Range</h3>
+
+        <p><strong>Method:</strong> Linear interpolation</p>
+
+        <p>Position: h = (n − 1) × p</p>
+
+        <p>
+            Quartile = Lower value +
+            Fraction × (Upper value − Lower value)
+        </p>
+
+        <p>
+            p is the quantile probability.
+            Q1 uses 0.25, Q2 uses 0.50 and Q3 uses 0.75.
+            The calculated position h is zero-based.
+        </p>
+
+        {% if quartiles.status == "Completed" %}
+
+        {% for name, step in quartiles.quartile_steps.items() %}
+
+        <h4>{{ name | upper }} Calculation</h4>
+
+        <p>
+            h = ({{ quartiles.valid_count }} − 1)
+            × {{ number(step.probability) }}
+            = {{ number(step.position) }}
+        </p>
+
+        <p>
+            Lower sorted position:
+            {{ step.lower_position }}
+            (original data row {{ step.lower_row_number }})
+        </p>
+
+        <p>
+            Upper sorted position:
+            {{ step.upper_position }}
+            (original data row {{ step.upper_row_number }})
+        </p>
+
+        <p>Lower value: {{ number(step.lower_value) }}</p>
+
+        <p>Upper value: {{ number(step.upper_value) }}</p>
+
+        <p>
+            Interpolation fraction:
+            {{ number(step.fraction) }}
+        </p>
+
+        <p>
+            {{ name | upper }} =
+            {{ number(step.lower_value) }}
+            + {{ number(step.fraction) }}
+            × ({{ number(step.upper_value) }}
+            − {{ number(step.lower_value) }})
+        </p>
+
+        <p>
+            <strong>
+                {{ name | upper }} =
+                {{ precise_number(step.value, step.exact_value) }}
+            </strong>
+        </p>
+
+        {% endfor %}
+
+        <h4>Interquartile Range</h4>
+
+        <p>IQR = Q3 − Q1</p>
+
+        <p>
+            IQR =
+            ({{ precise_number(
+                quartiles.q3,
+                quartiles.quartile_steps.q3.exact_value
+            ) }})
+            −
+            ({{ precise_number(
+                quartiles.q1,
+                quartiles.quartile_steps.q1.exact_value
+            ) }})
+        </p>
+
+        <p>
+            <strong>
+                Calculated IQR:
+                {{ number(quartiles.interquartile_range) }}
+            </strong>
+        </p>
+
+        {% else %}
+
+        <p>Quartile calculations are unavailable.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Standard error -->
+
+        <h3>7. Standard Error of the Mean</h3>
+
+        <p><strong>Formula:</strong> SEM = s / √n</p>
+
+        <p>
+            s represents sample standard deviation.
+            n represents the number of valid measurements.
+        </p>
+
+        {% if sem.status == "Completed" %}
+
+        <p>
+            Sample standard deviation:
+            {{ number(sem.standard_deviation) }}
+        </p>
+
+        <p>Sample size: {{ sem.valid_count }}</p>
+
+        <p>
+            Square root of sample size:
+            {{ number(sem.square_root_n) }}
+        </p>
+
+        <p>
+            SEM = {{ number(sem.standard_deviation) }}
+            / {{ number(sem.square_root_n) }}
+        </p>
+
+        <p>
+            <strong>
+                Calculated Standard Error:
+                {{ number(sem.standard_error) }}
+            </strong>
+        </p>
+
+        {% else %}
+
+        <p>Standard error is unavailable.</p>
+
+        {% endif %}
+
+        {% if sem.assumptions %}
+
+        <h4>Scientific Assumptions</h4>
+
+        <ul>
+
+            {% for assumption in sem.assumptions %}
+                <li>{{ assumption }}</li>
+            {% endfor %}
+
+        </ul>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Scientific calculation warnings -->
+
+        <h3>8. Scientific Calculation Warnings</h3>
+
+        {% for calculation in [mean, median, variance, spread, quartiles, sem] %}
+
+            {% if calculation.warnings %}
+
+            <h4>{{ calculation.calculation }}</h4>
+
+            <ul>
+
+                {% for warning in calculation.warnings %}
+                    <li>{{ warning }}</li>
+                {% endfor %}
+
+            </ul>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <p>
+            Statistical calculations support scientific
+            interpretation but do not independently establish
+            experimental validity.
+        </p>
+
+    </details>
+
+    {% endfor %}
+
+</section>
+
+{% endif %}

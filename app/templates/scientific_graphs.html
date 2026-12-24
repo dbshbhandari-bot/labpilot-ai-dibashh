@@ -1,0 +1,474 @@
+{% if graph_results is defined and graph_results %}
+
+<section class="scientific-preview-panel">
+
+    <h2>Interactive Scientific Visualisation</h2>
+
+    {% if graph_results.numeric_columns %}
+
+<div class="scientific-preview-panel">
+
+    <h3>Scientific Graph Configuration</h3>
+
+    <p>
+        Select the numerical variables and histogram
+        settings you want to analyse.
+    </p>
+
+    <form
+        action="{{ url_for('scientific_data.upload_dataset') }}"
+        method="POST"
+        enctype="multipart/form-data"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <div style="margin-bottom: 18px;">
+
+            <label for="graph-dataset">
+                <strong>Scientific Dataset</strong>
+            </label>
+
+            <p>
+                Select the same dataset again to
+                regenerate your scientific graphs.
+            </p>
+
+            <input
+                type="file"
+                id="graph-dataset"
+                name="dataset"
+                accept=".csv,.xlsx"
+                required
+            >
+
+        </div>
+
+        <div style="
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        ">
+
+            <div>
+
+                <label for="graph-column-x">
+                    <strong>Primary Variable (X)</strong>
+                </label>
+
+                <select
+                    id="graph-column-x"
+                    name="column_x"
+                    required
+                    style="
+                        width: 100%;
+                        padding: 12px;
+                        margin-top: 8px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 8px;
+                    "
+                >
+
+                    {% for column in graph_results.numeric_columns %}
+
+                    <option
+                        value="{{ column }}"
+                        {% if column == graph_results.column_x %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ column }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="graph-column-y">
+                    <strong>Secondary Variable (Y)</strong>
+                </label>
+
+                <select
+                    id="graph-column-y"
+                    name="column_y"
+                    style="
+                        width: 100%;
+                        padding: 12px;
+                        margin-top: 8px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 8px;
+                    "
+                >
+
+                    <option value="">
+                        Automatic selection
+                    </option>
+
+                    {% for column in graph_results.numeric_columns %}
+
+                    <option
+                        value="{{ column }}"
+                        {% if column == graph_results.column_y %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ column }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="graph-histogram-bins">
+                    <strong>Histogram Bins</strong>
+                </label>
+
+                <input
+                    type="number"
+                    id="graph-histogram-bins"
+                    name="histogram_bins"
+                    min="1"
+                    max="100"
+                    step="1"
+                    value="{{ graph_results.histogram_bins | default(10) }}"
+                    required
+                    style="
+                        width: 100%;
+                        padding: 12px;
+                        margin-top: 8px;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 8px;
+                        box-sizing: border-box;
+                    "
+                >
+
+            </div>
+
+        </div>
+
+        <p>
+            Select two distinct numerical variables
+            for scatter plots and line graphs.
+            Histogram bin counts must be between
+            1 and 100.
+        </p>
+
+        <button
+            type="submit"
+            style="
+                background: #2563eb;
+                color: white;
+                padding: 13px 24px;
+                border: none;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+            "
+        >
+            Generate Scientific Graphs
+        </button>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+    <p>
+        Explore scientific measurements, distributions,
+        relationships and experimental trends using
+        interactive scientific graphs.
+    </p>
+
+    {% if graph_results.column_x is not none %}
+
+    <p>
+        <strong>Selected X variable:</strong>
+        {{ graph_results.column_x }}
+    </p>
+
+    {% endif %}
+
+    {% if graph_results.column_y is not none %}
+
+    <p>
+        <strong>Selected Y variable:</strong>
+        {{ graph_results.column_y }}
+    </p>
+
+    {% endif %}
+
+    <p>
+        Use the graph toolbar to zoom, pan, reset axes
+        and download graphs as PNG images.
+        Hover over measurements to inspect their values.
+    </p>
+
+    {% if graph_results.warnings %}
+
+    <div class="scientific-warnings-panel">
+
+        <h3>Visualisation Warnings</h3>
+
+        <ul>
+            {% for warning in graph_results.warnings %}
+                <li>{{ warning }}</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+    {% endif %}
+
+    {% for graph in graph_results.graphs %}
+
+    <div class="scientific-preview-panel">
+
+        <h3>{{ graph.name }}</h3>
+
+        {% if graph.status == "Completed" %}
+
+        {% if graph.column is not none %}
+
+        <p>
+            <strong>Scientific variable:</strong>
+            {{ graph.column }}
+        </p>
+
+        {% endif %}
+
+        {% if graph.column_x is not none %}
+
+        <p>
+            <strong>X variable:</strong>
+            {{ graph.column_x }}
+        </p>
+
+        {% endif %}
+
+        {% if graph.column_y is not none %}
+
+        <p>
+            <strong>Y variable:</strong>
+            {{ graph.column_y }}
+        </p>
+
+        {% endif %}
+
+        {% if graph.valid_measurements is not none %}
+
+        <div class="scientific-metrics-grid">
+
+            <div class="scientific-metric-card">
+
+                <span>Valid Measurements</span>
+
+                <h3>{{ graph.valid_measurements }}</h3>
+
+            </div>
+
+            <div class="scientific-metric-card">
+
+                <span>Excluded Measurements</span>
+
+                <h3>{{ graph.excluded_measurements }}</h3>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        <div
+            id="scientific-graph-{{ graph.id }}"
+            class="scientific-interactive-graph"
+            style="width: 100%; min-height: 420px;"
+            aria-label="{{ graph.name }}"
+        >
+            Loading interactive scientific graph...
+        </div>
+
+        <script
+            type="application/json"
+            id="scientific-graph-data-{{ graph.id }}"
+        >
+            {{ graph.figure | tojson }}
+        </script>
+
+        {% if graph.warnings %}
+
+        <details class="scientific-calculation-panel">
+
+            <summary>View Scientific Graph Warnings</summary>
+
+            <ul>
+                {% for warning in graph.warnings %}
+                    <li>{{ warning }}</li>
+                {% endfor %}
+            </ul>
+
+        </details>
+
+        {% endif %}
+
+        {% if graph.scientific_limitation %}
+
+        <p>{{ graph.scientific_limitation }}</p>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="scientific-warnings-panel">
+
+            <h4>Graph Unavailable</h4>
+
+            <p>{{ graph.error }}</p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <p>
+        No scientific graphs are available for
+        the uploaded dataset.
+    </p>
+
+    {% endfor %}
+
+    <p>
+        Scientific visualisations support experimental
+        interpretation but do not independently establish
+        scientific validity or causation.
+    </p>
+
+</section>
+
+
+<script src="https://cdn.plot.ly/plotly-3.3.1.min.js"></script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const graphContainers = document.querySelectorAll(
+            ".scientific-interactive-graph"
+        );
+
+        graphContainers.forEach(async function (container) {
+
+            try {
+
+                if (typeof Plotly === "undefined") {
+
+                    throw new Error(
+                        "Plotly could not be loaded."
+                    );
+
+                }
+
+                const graphId = container.id.replace(
+                    "scientific-graph-",
+                    ""
+                );
+
+                const dataElement = document.getElementById(
+                    "scientific-graph-data-" + graphId
+                );
+
+                if (!dataElement) {
+
+                    throw new Error(
+                        "Scientific graph data is unavailable."
+                    );
+
+                }
+
+                const figure = JSON.parse(
+                    dataElement.textContent
+                );
+
+                const layout = {
+
+                    ...figure.layout,
+
+                    autosize: true,
+
+                    height: 420
+
+                };
+
+                delete layout.width;
+
+                const config = {
+
+                    responsive: true,
+
+                    displaylogo: false,
+
+                    displayModeBar: true,
+
+                    scrollZoom: false,
+
+                    toImageButtonOptions: {
+
+                        format: "png",
+
+                        filename: "labpilot_" + graphId,
+
+                        height: 800,
+
+                        width: 1200,
+
+                        scale: 2
+
+                    }
+
+                };
+
+                container.textContent = "";
+
+                await Plotly.newPlot(
+                    container,
+                    figure.data,
+                    layout,
+                    config
+                );
+
+            } catch (error) {
+
+                container.textContent =
+                    "Unable to display this scientific graph.";
+
+                console.error(
+                    "LabPilot scientific graph error:",
+                    error
+                );
+
+            }
+
+        });
+
+    });
+
+</script>
+
+{% endif %}

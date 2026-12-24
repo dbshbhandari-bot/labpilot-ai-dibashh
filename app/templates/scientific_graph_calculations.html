@@ -1,0 +1,850 @@
+{% macro number(value) %}
+    {% if value is none or value is undefined %}
+        N/A
+    {% elif value is integer %}
+        {{ value }}
+    {% elif value is number %}
+        {{ "%.12g"|format(value) }}
+    {% else %}
+        {{ value }}
+    {% endif %}
+{% endmacro %}
+
+
+{% if graph_results is defined and graph_results %}
+
+<div class="scientific-preview-panel">
+
+    <h2>Scientific Graph Mathematical Transparency</h2>
+
+    <p>
+        Examine the numerical values, mathematical formulas,
+        measurement selection and statistical methods used
+        to construct each scientific graph.
+    </p>
+
+    <p>
+        Displayed numerical values may be rounded.
+        The mathematical information comes directly from
+        the original graph generation engines.
+    </p>
+
+    {% for graph in graph_results.graphs %}
+
+    <details class="scientific-calculation-panel">
+
+        <summary>
+            {{ graph.name }} — View Mathematical Calculations
+        </summary>
+
+        <p>
+            <strong>Status:</strong>
+            {{ graph.status }}
+        </p>
+
+        {% if graph.status == "Completed" %}
+
+        {% set m = graph.mathematical_metadata %}
+
+        {% if graph.id != "correlation_heatmap" %}
+
+        <p>
+            <strong>Valid measurements:</strong>
+            {{ number(m.valid_measurements) }}
+        </p>
+
+        <p>
+            <strong>Excluded measurements:</strong>
+            {{ number(m.excluded_measurements) }}
+        </p>
+
+        {% endif %}
+
+
+        <!-- HISTOGRAM -->
+
+        {% if graph.id == "histogram" %}
+
+        <h3>1. Scientific Variable</h3>
+
+        <p>{{ m.column }}</p>
+
+        <h3>2. Measurement Range</h3>
+
+        <p>
+            <strong>Minimum:</strong>
+            {{ number(m.minimum) }}
+        </p>
+
+        <p>
+            <strong>Maximum:</strong>
+            {{ number(m.maximum) }}
+        </p>
+
+        <p>
+            Range = Maximum − Minimum
+        </p>
+
+        <p>
+            Range =
+            {{ number(m.maximum) }}
+            −
+            {{ number(m.minimum) }}
+            =
+            {{ number(m.range) }}
+        </p>
+
+        <h3>3. Histogram Bin Calculation</h3>
+
+        <p>
+            <strong>Requested bins:</strong>
+            {{ m.requested_bins }}
+        </p>
+
+        <p>
+            <strong>Actual bins:</strong>
+            {{ m.actual_bins }}
+        </p>
+
+        {% if m.range > 0 %}
+
+        <p>
+            Bin width = Range / Number of bins
+        </p>
+
+        <p>
+            Bin width =
+            {{ number(m.range) }}
+            /
+            {{ m.actual_bins }}
+            =
+            {{ number(m.bin_width) }}
+        </p>
+
+        <p>
+            Bin boundary i = Minimum + i × Bin width,
+            where i starts at zero.
+        </p>
+
+        {% else %}
+
+        <p>
+            All valid measurements have the same value.
+            A single bin represents the constant dataset.
+            Ordinary positive-width bin calculations
+            do not apply.
+        </p>
+
+        {% endif %}
+
+        <h3>4. Frequency Distribution</h3>
+
+        <p>
+            Each frequency represents the number of
+            valid measurements assigned to that bin.
+        </p>
+
+        {% if m.range > 0 %}
+
+        <p>
+            Bins include their lower boundary and exclude
+            their upper boundary, except for the final
+            bin, which includes the maximum value.
+        </p>
+
+        {% endif %}
+
+        <div style="overflow-x: auto;">
+
+            <table class="scientific-data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Bin</th>
+                        <th>Measurement Interval</th>
+                        <th>Frequency</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for frequency in m.frequencies %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            {{ m.bin_labels[loop.index0] }}
+                        </td>
+
+                        <td>{{ frequency }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+            <strong>Total frequency:</strong>
+            {{ m.frequencies|sum }}
+        </p>
+
+        <p>
+            <strong>Expected total frequency:</strong>
+            {{ m.valid_measurements }}
+        </p>
+
+        {% if m.frequencies|sum == m.valid_measurements %}
+
+        <p>
+            Frequency verification passed:
+            every valid measurement is represented.
+        </p>
+
+        {% else %}
+
+        <p>
+            Warning: histogram frequency does not
+            match the valid measurement count.
+        </p>
+
+        {% endif %}
+
+
+        <!-- BOX PLOT -->
+
+        {% elif graph.id == "box_plot" %}
+
+        <h3>1. Scientific Variable</h3>
+
+        <p>{{ m.column }}</p>
+
+        <h3>2. Distribution Summary</h3>
+
+        <p>
+            Minimum: {{ number(m.minimum) }}
+        </p>
+
+        <p>
+            First quartile (Q1): {{ number(m.q1) }}
+        </p>
+
+        <p>
+            Median (Q2): {{ number(m.median) }}
+        </p>
+
+        <p>
+            Third quartile (Q3): {{ number(m.q3) }}
+        </p>
+
+        <p>
+            Maximum: {{ number(m.maximum) }}
+        </p>
+
+        <p>
+            Quartiles use linear interpolation
+            between ordered measurements.
+        </p>
+
+        <h3>3. Interquartile Range</h3>
+
+        <p>IQR = Q3 − Q1</p>
+
+        <p>
+            IQR =
+            {{ number(m.q3) }}
+            −
+            {{ number(m.q1) }}
+            =
+            {{ number(m.iqr) }}
+        </p>
+
+        <h3>4. Statistical Outlier Boundaries</h3>
+
+        <p>
+            Lower boundary = Q1 − 1.5 × IQR
+        </p>
+
+        <p>
+            Lower boundary =
+            {{ number(m.q1) }}
+            − 1.5 ×
+            {{ number(m.iqr) }}
+            =
+            {{ number(m.lower_bound) }}
+        </p>
+
+        <p>
+            Upper boundary = Q3 + 1.5 × IQR
+        </p>
+
+        <p>
+            Upper boundary =
+            {{ number(m.q3) }}
+            + 1.5 ×
+            {{ number(m.iqr) }}
+            =
+            {{ number(m.upper_bound) }}
+        </p>
+
+        <h3>5. Whisker Calculations</h3>
+
+        <p>
+            The lower whisker is the smallest observed
+            measurement within the statistical boundaries.
+        </p>
+
+        <p>
+            The upper whisker is the largest observed
+            measurement within the statistical boundaries.
+        </p>
+
+        <p>
+            <strong>Lower whisker:</strong>
+            {{ number(m.lower_whisker) }}
+        </p>
+
+        <p>
+            <strong>Upper whisker:</strong>
+            {{ number(m.upper_whisker) }}
+        </p>
+
+        <h3>6. Flagged Measurements</h3>
+
+        <p>
+            <strong>Total statistical outliers:</strong>
+            {{ m.outlier_count }}
+        </p>
+
+        {% if m.outliers %}
+
+        <p>
+            Showing the first
+            {{ m.outliers[:20]|length }}
+            of {{ m.outlier_count }} flagged measurements.
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table class="scientific-data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Original Data Row</th>
+                        <th>Measurement</th>
+                        <th>Classification</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for outlier in m.outliers[:20] %}
+
+                    <tr>
+                        <td>{{ outlier.row_number }}</td>
+
+                        <td>
+                            {{ number(outlier.value) }}
+                        </td>
+
+                        <td>{{ outlier.direction }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No statistical outliers were flagged.</p>
+
+        {% endif %}
+
+        <p>
+            Flagged measurements remain part of the
+            original scientific dataset.
+        </p>
+
+
+        <!-- SCATTER PLOT -->
+
+        {% elif graph.id == "scatter_plot" %}
+
+        <h3>1. Scientific Variables</h3>
+
+        <p>X variable: {{ m.column_x }}</p>
+
+        <p>Y variable: {{ m.column_y }}</p>
+
+        <h3>2. Paired Measurement Selection</h3>
+
+        <p>
+            A scatter point is constructed from
+            the coordinates (x, y) of an original
+            paired scientific observation.
+        </p>
+
+        <p>
+            Measurements are excluded when either
+            coordinate is missing or infinite.
+        </p>
+
+        <h3>3. Original Scatter Coordinates</h3>
+
+        <p>
+            Showing the first
+            {{ m.row_numbers[:20]|length }}
+            of {{ m.row_numbers|length }} plotted points.
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table class="scientific-data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Original Data Row</th>
+                        <th>{{ m.column_x }}</th>
+                        <th>{{ m.column_y }}</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row_number in m.row_numbers[:20] %}
+
+                    <tr>
+                        <td>{{ row_number }}</td>
+
+                        <td>
+                            {{ number(m.x_values[loop.index0]) }}
+                        </td>
+
+                        <td>
+                            {{ number(m.y_values[loop.index0]) }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3>4. Pearson Correlation</h3>
+
+        <p>
+            r = Σ(dx × dy) / √(Σdx² × Σdy²)
+        </p>
+
+        <p>
+            dx and dy represent deviations from
+            their respective variable means.
+        </p>
+
+        <p>
+            <strong>Correlation coefficient:</strong>
+            {{ number(m.correlation) }}
+        </p>
+
+        <p>
+            <strong>Direction:</strong>
+            {{ number(m.direction) }}
+        </p>
+
+        <p>
+            <strong>Strength:</strong>
+            {{ number(m.strength) }}
+        </p>
+
+        <p>
+            See Pearson Correlation Mathematical
+            Transparency for the detailed transformations,
+            deviations and numerical substitutions.
+        </p>
+
+
+        <!-- LINE GRAPH -->
+
+        {% elif graph.id == "line_graph" %}
+
+        <h3>1. Scientific Variables</h3>
+
+        <p>X variable: {{ m.column_x }}</p>
+
+        <p>Y variable: {{ m.column_y }}</p>
+
+        <h3>2. Measurement Ordering</h3>
+
+        <p>
+            Measurements are sorted in ascending
+            order of the selected X variable.
+        </p>
+
+        <p>
+            x₁ ≤ x₂ ≤ x₃ ≤ ... ≤ xₙ
+        </p>
+
+        <p>
+            <strong>Original order changed:</strong>
+
+            {% if m.reordered %}
+                Yes
+            {% else %}
+                No
+            {% endif %}
+        </p>
+
+        <h3>3. Measurement Quality</h3>
+
+        <p>
+            Missing or infinite X measurements:
+            {{ m.missing_x_count }}
+        </p>
+
+        <p>
+            Missing or infinite Y measurements
+            among retained X rows:
+            {{ m.missing_y_count }}
+        </p>
+
+        <p>
+            Repeated X values:
+            {{ m.duplicate_x_count }}
+        </p>
+
+        <p>
+            Missing X measurements are excluded because
+            their positions cannot be determined.
+        </p>
+
+        <p>
+            Missing Y measurements at known X positions
+            are represented as gaps rather than
+            estimated measurements.
+        </p>
+
+        <p>
+            Repeated X measurements are retained.
+            No automatic averaging is performed.
+        </p>
+
+        <h3>4. Ordered Scientific Coordinates</h3>
+
+        <p>
+            Showing the first
+            {{ m.row_numbers[:20]|length }}
+            of {{ m.row_numbers|length }} ordered rows.
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table class="scientific-data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Graph Position</th>
+                        <th>Original Data Row</th>
+                        <th>{{ m.column_x }}</th>
+                        <th>{{ m.column_y }}</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row_number in m.row_numbers[:20] %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>{{ row_number }}</td>
+
+                        <td>
+                            {{ number(m.x_values[loop.index0]) }}
+                        </td>
+
+                        <td>
+                            {{ number(m.y_values[loop.index0]) }}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3>5. Line Construction</h3>
+
+        <p>
+            Adjacent valid coordinates are visually
+            connected using straight line segments.
+        </p>
+
+        <p>
+            No new experimental measurements are
+            generated between recorded observations.
+        </p>
+
+
+        <!-- CORRELATION HEATMAP -->
+
+        {% elif graph.id == "correlation_heatmap" %}
+
+        <h3>1. Correlation Method</h3>
+
+        <p>
+            <strong>Method:</strong>
+            {{ m.method }}
+        </p>
+
+        <p>
+            <strong>Numerical variables:</strong>
+            {{ m.column_count }}
+        </p>
+
+        <h3>2. Number of Unique Variable Pairs</h3>
+
+        <p>
+            Number of pairs = k × (k − 1) / 2
+        </p>
+
+        <p>
+            Number of pairs =
+            {{ m.column_count }}
+            ×
+            ({{ m.column_count }} − 1)
+            / 2
+            =
+            {{ m.total_pairs }}
+        </p>
+
+        <p>
+            Available correlations:
+            {{ m.available_pairs }}
+        </p>
+
+        <p>
+            Unavailable correlations:
+            {{ m.unavailable_pairs }}
+        </p>
+
+        <h3>3. Pearson Correlation Matrix</h3>
+
+        <p>
+            Each off-diagonal matrix cell contains
+            the Pearson correlation between its
+            corresponding numerical variables.
+        </p>
+
+        <p>
+            r(X, Y) = r(Y, X)
+        </p>
+
+        <p>
+            The correlation matrix is symmetric.
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table class="scientific-data-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Variable</th>
+
+                        {% for column in m.numeric_columns %}
+
+                        <th>{{ column }}</th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for matrix_row in m.correlation_matrix %}
+
+                    <tr>
+
+                        <th>
+                            {{ m.numeric_columns[loop.index0] }}
+                        </th>
+
+                        {% for coefficient in matrix_row %}
+
+                        <td>{{ number(coefficient) }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3>4. Paired Measurement Count Matrix</h3>
+
+        <p>
+            Different variable pairs may contain
+            different numbers of valid observations.
+        </p>
+
+        <div style="overflow-x: auto;">
+
+            <table class="scientific-data-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Variable</th>
+
+                        {% for column in m.numeric_columns %}
+
+                        <th>{{ column }}</th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for matrix_row in m.paired_measurement_matrix %}
+
+                    <tr>
+
+                        <th>
+                            {{ m.numeric_columns[loop.index0] }}
+                        </th>
+
+                        {% for count in matrix_row %}
+
+                        <td>{{ number(count) }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <h3>5. Diagonal Values</h3>
+
+        <p>
+            Self-correlation is 1 when a variable
+            has at least three valid measurements
+            and nonzero variation.
+        </p>
+
+        <p>
+            Constant variables or variables with
+            insufficient measurements have
+            unavailable self-correlations.
+        </p>
+
+        <h3>6. Colour Scale Interpretation</h3>
+
+        <p>
+            The correlation colour scale represents
+            numerical coefficients between −1 and +1.
+        </p>
+
+        <p>
+            N/A represents an unavailable correlation,
+            not a correlation of zero.
+        </p>
+
+        <p>
+            Heatmap labels may be rounded.
+            A displayed value of 1.00 or −1.00
+            does not necessarily indicate an
+            exactly perfect correlation.
+        </p>
+
+        {% endif %}
+
+
+        <!-- GRAPH WARNINGS -->
+
+        {% if graph.warnings %}
+
+        <h3>Scientific Graph Warnings</h3>
+
+        <ul>
+
+            {% for warning in graph.warnings %}
+
+            <li>{{ warning }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+        {% endif %}
+
+
+        <!-- SCIENTIFIC LIMITATIONS -->
+
+        <h3>Scientific Limitations</h3>
+
+        <p>
+            {{ graph.scientific_limitation }}
+        </p>
+
+        {% else %}
+
+        <h3>Graph Calculation Unavailable</h3>
+
+        <p>{{ graph.error }}</p>
+
+        <p>
+            Mathematical graph results cannot be
+            displayed because graph generation
+            was unsuccessful.
+        </p>
+
+        {% endif %}
+
+    </details>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
