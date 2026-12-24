@@ -1,0 +1,430 @@
+{% macro display_value(value) -%}
+    {% if value is none %}
+        <span class="scientific-missing-value">N/A</span>
+    {% elif value is number %}
+        {{ "%.6g"|format(value) }}
+    {% else %}
+        {{ value }}
+    {% endif %}
+{%- endmacro %}
+
+
+<!-- IQR outlier detection -->
+
+{% if iqr_results %}
+
+<div class="scientific-preview-panel">
+
+    <h2>IQR Outlier Detection</h2>
+
+    <p>
+        Identify potential statistical outliers using
+        the interquartile range.
+    </p>
+
+    <p>
+        Boundary multiplier: {{ iqr_results.multiplier }}.
+        Minimum valid measurements:
+        {{ iqr_results.minimum_measurements }}.
+    </p>
+
+    {% if iqr_results.results %}
+
+    <div class="scientific-table-wrapper">
+
+        <table class="scientific-data-table">
+
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Valid Measurements</th>
+                    <th>Excluded</th>
+                    <th>Q1</th>
+                    <th>Q3</th>
+                    <th>IQR</th>
+                    <th>Lower Boundary</th>
+                    <th>Upper Boundary</th>
+                    <th>Outliers</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for result in iqr_results.results %}
+
+                <tr>
+                    <td>{{ result.column }}</td>
+                    <td>{{ result.valid_measurements }}</td>
+                    <td>{{ result.excluded_measurements }}</td>
+                    <td>{{ display_value(result.q1) }}</td>
+                    <td>{{ display_value(result.q3) }}</td>
+                    <td>{{ display_value(result.iqr) }}</td>
+                    <td>{{ display_value(result.lower_bound) }}</td>
+                    <td>{{ display_value(result.upper_bound) }}</td>
+                    <td>{{ display_value(result.outlier_count) }}</td>
+
+                    <td>
+                        {{ display_value(result.outlier_percentage) }}
+                        {% if result.outlier_percentage is not none %}
+                            %
+                        {% endif %}
+                    </td>
+
+                    <td>{{ result.status }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% for result in iqr_results.results %}
+
+        {% if result.outliers %}
+
+        <details class="scientific-calculation-panel">
+
+            <summary>
+                View Flagged Measurements:
+                {{ result.column }}
+                ({{ result.outlier_count }})
+            </summary>
+
+            <div class="scientific-table-wrapper">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>Measurement</th>
+                            <th>Classification</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for outlier in result.outliers[:20] %}
+
+                        <tr>
+                            <td>{{ outlier.row_number }}</td>
+                            <td>{{ display_value(outlier.value) }}</td>
+                            <td>{{ outlier.direction }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p>
+                Showing up to 20 flagged measurements.
+                Total flagged: {{ result.outlier_count }}.
+            </p>
+
+        </details>
+
+        {% endif %}
+
+    {% endfor %}
+
+    <details class="scientific-calculation-panel">
+
+        <summary>View Mathematical Calculations</summary>
+
+        <h3>IQR Boundary Formulas</h3>
+
+        <p>IQR = Q3 − Q1</p>
+
+        <p>
+            Lower boundary =
+            Q1 − {{ iqr_results.multiplier }} × IQR
+        </p>
+
+        <p>
+            Upper boundary =
+            Q3 + {{ iqr_results.multiplier }} × IQR
+        </p>
+
+        {% for result in iqr_results.results %}
+
+            {% if result.status == "Completed" %}
+
+            <h4>{{ result.column }}</h4>
+
+            <p>
+                IQR =
+                {{ display_value(result.q3) }}
+                − {{ display_value(result.q1) }}
+                = {{ display_value(result.iqr) }}
+            </p>
+
+            <p>
+                Lower boundary =
+                {{ display_value(result.q1) }}
+                − {{ iqr_results.multiplier }}
+                × {{ display_value(result.iqr) }}
+                = {{ display_value(result.lower_bound) }}
+            </p>
+
+            <p>
+                Upper boundary =
+                {{ display_value(result.q3) }}
+                + {{ iqr_results.multiplier }}
+                × {{ display_value(result.iqr) }}
+                = {{ display_value(result.upper_bound) }}
+            </p>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <p>
+            Displayed numerical values may be rounded.
+            Classification uses the underlying calculated values.
+        </p>
+
+    </details>
+
+    {% else %}
+
+    <p>No numerical variables are available for IQR analysis.</p>
+
+    {% endif %}
+
+    {% if iqr_results.warnings %}
+
+    <div class="scientific-warnings-panel">
+
+        <h3>IQR Analysis Warnings</h3>
+
+        <ul>
+            {% for warning in iqr_results.warnings %}
+                <li>{{ warning }}</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+    {% endif %}
+
+    <p>{{ iqr_results.scientific_limitation }}</p>
+
+</div>
+
+{% endif %}
+
+
+<!-- Z-score outlier detection -->
+
+{% if zscore_results %}
+
+<div class="scientific-preview-panel">
+
+    <h2>Z-score Outlier Detection</h2>
+
+    <p>
+        Identify measurements unusually distant
+        from the sample mean.
+    </p>
+
+    <p>
+        Absolute Z-score threshold:
+        {{ zscore_results.threshold }}.
+        Minimum valid measurements:
+        {{ zscore_results.minimum_measurements }}.
+    </p>
+
+    {% if zscore_results.results %}
+
+    <div class="scientific-table-wrapper">
+
+        <table class="scientific-data-table">
+
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Valid Measurements</th>
+                    <th>Excluded</th>
+                    <th>Mean</th>
+                    <th>Standard Deviation</th>
+                    <th>Outliers</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for result in zscore_results.results %}
+
+                <tr>
+                    <td>{{ result.column }}</td>
+                    <td>{{ result.valid_measurements }}</td>
+                    <td>{{ result.excluded_measurements }}</td>
+                    <td>{{ display_value(result.mean) }}</td>
+
+                    <td>
+                        {{ display_value(result.standard_deviation) }}
+                    </td>
+
+                    <td>{{ display_value(result.outlier_count) }}</td>
+
+                    <td>
+                        {{ display_value(result.outlier_percentage) }}
+                        {% if result.outlier_percentage is not none %}
+                            %
+                        {% endif %}
+                    </td>
+
+                    <td>{{ result.status }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% for result in zscore_results.results %}
+
+        {% if result.outliers %}
+
+        <details class="scientific-calculation-panel">
+
+            <summary>
+                View Flagged Measurements:
+                {{ result.column }}
+                ({{ result.outlier_count }})
+            </summary>
+
+            <div class="scientific-table-wrapper">
+
+                <table class="scientific-data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Original Data Row</th>
+                            <th>Measurement</th>
+                            <th>Z-score</th>
+                            <th>Direction</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for outlier in result.outliers[:20] %}
+
+                        <tr>
+                            <td>{{ outlier.row_number }}</td>
+                            <td>{{ display_value(outlier.value) }}</td>
+                            <td>{{ display_value(outlier.z_score) }}</td>
+                            <td>{{ outlier.direction }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p>
+                Showing up to 20 flagged measurements.
+                Total flagged: {{ result.outlier_count }}.
+            </p>
+
+        </details>
+
+        {% endif %}
+
+    {% endfor %}
+
+    <details class="scientific-calculation-panel">
+
+        <summary>View Mathematical Calculations</summary>
+
+        <h3>Z-score Formula</h3>
+
+        <p>z = (x − x̄) / s</p>
+
+        <p>x = original measurement.</p>
+        <p>x̄ = sample mean.</p>
+        <p>s = sample standard deviation.</p>
+
+        <p>
+            A measurement is flagged when its absolute
+            Z-score exceeds {{ zscore_results.threshold }}.
+        </p>
+
+        {% for result in zscore_results.results %}
+
+            {% if result.status == "Completed" %}
+
+                {% for outlier in result.outliers[:20] %}
+
+                <h4>
+                    {{ result.column }} —
+                    Row {{ outlier.row_number }}
+                </h4>
+
+                <p>
+                    z =
+                    ({{ display_value(outlier.value) }}
+                    − {{ display_value(result.mean) }})
+                    / {{ display_value(result.standard_deviation) }}
+                    = {{ display_value(outlier.z_score) }}
+                </p>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endfor %}
+
+        <p>
+            Calculations displayed here use rounded values
+            for readability. The underlying engine uses
+            higher numerical precision.
+        </p>
+
+    </details>
+
+    {% else %}
+
+    <p>No numerical variables are available for Z-score analysis.</p>
+
+    {% endif %}
+
+    {% if zscore_results.warnings %}
+
+    <div class="scientific-warnings-panel">
+
+        <h3>Z-score Analysis Warnings</h3>
+
+        <ul>
+            {% for warning in zscore_results.warnings %}
+                <li>{{ warning }}</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+    {% endif %}
+
+    <p>{{ zscore_results.scientific_limitation }}</p>
+
+</div>
+
+{% endif %}

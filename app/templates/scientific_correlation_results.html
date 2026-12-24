@@ -1,0 +1,128 @@
+{% macro display_value(value) -%}
+    {% if value is none %}
+        <span class="scientific-missing-value">N/A</span>
+    {% elif value is number %}
+        {{ "%.6g"|format(value) }}
+    {% else %}
+        {{ value }}
+    {% endif %}
+{%- endmacro %}
+
+
+<!-- Pearson correlation analysis -->
+
+<div class="scientific-preview-panel">
+
+    <h2>Pearson Correlation Analysis</h2>
+
+    <p>
+        Examine the direction and strength of linear
+        relationships between scientific variables.
+    </p>
+
+    {% if correlation_results and correlation_results.correlations %}
+
+    <div class="scientific-table-wrapper">
+
+        <table class="scientific-data-table">
+
+            <thead>
+                <tr>
+                    <th>Variable X</th>
+                    <th>Variable Y</th>
+                    <th>Pearson r</th>
+                    <th>Direction</th>
+                    <th>Strength</th>
+                    <th>Valid Pairs</th>
+                    <th>Excluded Pairs</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for result in correlation_results.correlations %}
+
+                <tr>
+                    <td>{{ result.variable_x }}</td>
+                    <td>{{ result.variable_y }}</td>
+
+                    <td>
+                        {{ display_value(result.correlation) }}
+                    </td>
+
+                    <td>
+                        {{ display_value(result.direction) }}
+                    </td>
+
+                    <td>
+                        {{ display_value(result.strength) }}
+                    </td>
+
+                    <td>{{ result.paired_measurements }}</td>
+                    <td>{{ result.excluded_measurements }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <details class="scientific-calculation-panel">
+
+        <summary>View Mathematical Calculations</summary>
+
+        <h3>Pearson Correlation Formula</h3>
+
+        <p>
+            r = Σ[(xᵢ − x̄)(yᵢ − ȳ)] /
+            √[Σ(xᵢ − x̄)² × Σ(yᵢ − ȳ)²]
+        </p>
+
+        <p>xᵢ and yᵢ = paired measurements.</p>
+        <p>x̄ and ȳ = means of the valid paired measurements.</p>
+        <p>r = Pearson correlation coefficient.</p>
+
+        <p>
+            Pearson correlation ranges from −1 to +1.
+            Constant variables have undefined correlation.
+        </p>
+
+        <p>
+            Detailed pair-by-pair intermediate calculations for the selected variable pair are available in the Calculations tab when sufficient valid measurements are available.
+        </p>
+
+    </details>
+
+    {% if correlation_results.warnings %}
+
+    <div class="scientific-warnings-panel">
+
+        <h3>Correlation Warnings</h3>
+
+        <ul>
+            {% for warning in correlation_results.warnings %}
+                <li>{{ warning }}</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+
+    {% endif %}
+
+    <p>{{ correlation_results.scientific_limitation }}</p>
+
+    {% else %}
+
+    <p>
+        Correlation results are unavailable for
+        the current dataset.
+    </p>
+
+    {% endif %}
+
+</div>
+
+

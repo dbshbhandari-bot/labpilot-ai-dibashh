@@ -571,3 +571,355 @@ input[type="file"]::file-selector-button {
         padding: 16px;
     }
 }
+
+
+/* =========================================
+   LABPILOT AI - SCIENTIFIC TEAL DESIGN
+   ========================================= */
+
+.scientific-data-workspace {
+    --scientific-primary: #0891b2;
+    --scientific-primary-dark: #0e7490;
+    --scientific-deep: #15343e;
+    --scientific-background: #edf5f7;
+    --scientific-surface: #ffffff;
+    --scientific-text: #18333f;
+    --scientific-muted: #607b86;
+    --scientific-border: #d5e3e9;
+
+    background: var(--scientific-background);
+    color: var(--scientific-text);
+    border-radius: 16px;
+    padding: 24px;
+    min-width: 0;
+    width: 100%;
+}
+
+.scientific-data-workspace h1 {
+    color: var(--scientific-text);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+}
+
+.scientific-data-workspace h2 {
+    color: var(--scientific-text);
+    font-size: 20px;
+}
+
+.scientific-data-workspace p {
+    color: var(--scientific-muted);
+}
+
+/* Compact dataset upload */
+
+.scientific-data-workspace .scientific-upload-section {
+    padding: 20px;
+    margin: 20px 0;
+    border-color: var(--scientific-border);
+    box-shadow: none;
+}
+
+.scientific-data-workspace .scientific-upload-section form {
+    background: #f5fafb;
+    border: 1px dashed #9cbfc9;
+    padding: 20px;
+    margin-top: 14px;
+}
+
+.scientific-data-workspace .scientific-upload-section label {
+    color: var(--scientific-text);
+    font-size: 15px;
+}
+
+.scientific-data-workspace input[type="file"] {
+    border-color: var(--scientific-border);
+}
+
+.scientific-data-workspace
+input[type="file"]::file-selector-button {
+    background: #e0f2f7;
+    color: var(--scientific-primary-dark);
+}
+
+.scientific-data-workspace button[type="submit"] {
+    background: var(--scientific-primary-dark);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.scientific-data-workspace
+button[type="submit"]:hover:not(:disabled) {
+    background: var(--scientific-deep);
+}
+
+.scientific-data-workspace button[type="submit"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Dataset status */
+
+.scientific-data-workspace .scientific-success-panel {
+    background: var(--scientific-surface);
+    border: 1px solid var(--scientific-border);
+    border-left: 4px solid var(--scientific-primary);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: none;
+}
+
+.scientific-data-workspace .scientific-success-panel h2 {
+    color: var(--scientific-primary-dark);
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+/* Analysis tab navigation */
+
+.scientific-workspace-tabs {
+    margin: 20px 0;
+    padding: 6px;
+    background: var(--scientific-surface);
+    border: 1px solid var(--scientific-border);
+    border-radius: 12px;
+}
+
+.scientific-tab-navigation {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.scientific-tab-button {
+    flex: 1 0 auto;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--scientific-muted);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.scientific-tab-button:hover {
+    background: #e0f2f7;
+    color: var(--scientific-deep);
+}
+
+.scientific-tab-button[aria-selected="true"] {
+    background: var(--scientific-primary-dark);
+    color: #ffffff;
+}
+
+.scientific-tab-panel {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.scientific-data-workspace
+.scientific-tab-panel[hidden],
+.scientific-data-workspace
+.scientific-workspace-tabs[hidden] {
+    display: none !important;
+}
+
+/* Scientific result cards */
+
+.scientific-data-workspace .scientific-metrics-grid {
+    grid-template-columns:
+        repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.scientific-data-workspace .scientific-metric-card {
+    border-color: var(--scientific-border);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 95px;
+    box-shadow: none;
+}
+
+.scientific-data-workspace .scientific-metric-card span {
+    color: var(--scientific-muted);
+    margin-bottom: 8px;
+}
+
+.scientific-data-workspace .scientific-metric-card h3 {
+    color: var(--scientific-text);
+    font-size: 26px;
+}
+
+/* Result panels */
+
+.scientific-data-workspace .scientific-preview-panel,
+.scientific-data-workspace .scientific-completeness-panel,
+.scientific-data-workspace .scientific-calculation-panel {
+    background: var(--scientific-surface);
+    border-color: var(--scientific-border);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+    min-width: 0;
+}
+
+.scientific-data-workspace .scientific-progress-bar {
+    height: 10px;
+    background: var(--scientific-border);
+    accent-color: var(--scientific-primary);
+}
+
+.scientific-data-workspace
+.scientific-progress-bar::-webkit-progress-bar {
+    background: var(--scientific-border);
+}
+
+.scientific-data-workspace
+.scientific-progress-bar::-webkit-progress-value {
+    background: var(--scientific-primary);
+}
+
+.scientific-data-workspace
+.scientific-progress-bar::-moz-progress-bar {
+    background: var(--scientific-primary);
+}
+
+/* Scientific tables */
+
+.scientific-data-workspace .scientific-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    border-color: var(--scientific-border);
+    border-radius: 8px;
+}
+
+.scientific-data-workspace .scientific-data-table th {
+    background: var(--scientific-deep);
+    color: #ffffff;
+    padding: 12px 14px;
+}
+
+.scientific-data-workspace .scientific-data-table td {
+    color: var(--scientific-text);
+    border-color: var(--scientific-border);
+    padding: 11px 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.scientific-data-workspace
+.scientific-data-table tbody tr:nth-child(even) {
+    background: #f5fafb;
+}
+
+.scientific-data-workspace
+.scientific-data-table tbody tr:hover {
+    background: #e6f3f6;
+}
+
+/* Mathematical transparency */
+
+.scientific-data-workspace
+.scientific-calculation-panel summary {
+    color: var(--scientific-primary-dark);
+    font-size: 14px;
+}
+
+.scientific-data-workspace
+.scientific-calculation-panel p {
+    background: #f5fafb;
+    color: var(--scientific-text);
+}
+
+/* Warnings retain their semantic colours */
+
+.scientific-data-workspace .scientific-warnings-panel {
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 8px;
+}
+
+.scientific-data-workspace .scientific-warnings-panel h2,
+.scientific-data-workspace .scientific-warnings-panel h3 {
+    color: #92400e;
+    font-size: 16px;
+}
+
+.scientific-data-workspace .scientific-warnings-panel p {
+    color: #78350f;
+}
+
+.scientific-data-workspace .scientific-error-panel p {
+    color: #991b1b;
+}
+
+/* Analysis capability cards */
+
+.scientific-data-workspace .scientific-analysis-grid {
+    gap: 12px;
+}
+
+.scientific-data-workspace .scientific-analysis-card {
+    border-color: var(--scientific-border);
+    border-top-color: var(--scientific-primary);
+    padding: 18px;
+    min-height: 155px;
+    box-shadow: none;
+}
+
+.scientific-data-workspace .scientific-analysis-card h3 {
+    color: var(--scientific-text);
+}
+
+.scientific-data-workspace .scientific-limitations {
+    border-color: var(--scientific-border);
+    border-left-color: var(--scientific-primary);
+    padding: 18px;
+}
+
+/* Keyboard accessibility */
+
+.scientific-data-workspace button:focus-visible,
+.scientific-data-workspace input:focus-visible,
+.scientific-data-workspace summary:focus-visible,
+.scientific-data-workspace
+.scientific-tab-panel:focus-visible {
+    outline: 3px solid var(--scientific-primary);
+    outline-offset: 3px;
+}
+
+/* Responsive scientific workspace */
+
+@media (max-width: 700px) {
+    .scientific-data-workspace {
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .scientific-data-workspace h1 {
+        font-size: 23px;
+    }
+
+    .scientific-data-workspace .scientific-metrics-grid {
+        grid-template-columns:
+            repeat(auto-fit, minmax(120px, 1fr));
+    }
+
+    .scientific-data-workspace .scientific-preview-panel,
+    .scientific-data-workspace .scientific-calculation-panel,
+    .scientific-data-workspace .scientific-completeness-panel {
+        padding: 14px;
+    }
+
+    .scientific-tab-button {
+        padding: 10px 12px;
+    }
+}

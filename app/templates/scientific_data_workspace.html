@@ -136,7 +136,19 @@
             </div>
 
 
-            <!-- Dataset overview -->
+            <div class="scientific-workspace-tabs" hidden>
+<div class="scientific-tab-navigation" role="tablist" aria-label="Scientific analysis sections">
+<button type="button" class="scientific-tab-button" id="scientific-tab-overview" role="tab" aria-selected="true" aria-controls="scientific-panel-overview" tabindex="0" data-scientific-tab="overview">Overview</button>
+<button type="button" class="scientific-tab-button" id="scientific-tab-statistics" role="tab" aria-selected="false" aria-controls="scientific-panel-statistics" tabindex="-1" data-scientific-tab="statistics">Statistics</button>
+<button type="button" class="scientific-tab-button" id="scientific-tab-correlations" role="tab" aria-selected="false" aria-controls="scientific-panel-correlations" tabindex="-1" data-scientific-tab="correlations">Correlations</button>
+<button type="button" class="scientific-tab-button" id="scientific-tab-outliers" role="tab" aria-selected="false" aria-controls="scientific-panel-outliers" tabindex="-1" data-scientific-tab="outliers">Outliers</button>
+<button type="button" class="scientific-tab-button" id="scientific-tab-graphs" role="tab" aria-selected="false" aria-controls="scientific-panel-graphs" tabindex="-1" data-scientific-tab="graphs">Graphs</button>
+<button type="button" class="scientific-tab-button" id="scientific-tab-calculations" role="tab" aria-selected="false" aria-controls="scientific-panel-calculations" tabindex="-1" data-scientific-tab="calculations">Calculations</button>
+<button type="button" class="scientific-tab-button" id="scientific-tab-dataset" role="tab" aria-selected="false" aria-controls="scientific-panel-dataset" tabindex="-1" data-scientific-tab="dataset">Dataset</button>
+</div>
+</div>
+<section class="scientific-tab-panel" id="scientific-panel-overview" role="tabpanel" aria-labelledby="scientific-tab-overview" tabindex="0">
+<!-- Dataset overview -->
 
             <h2>Scientific Dataset Overview</h2>
 
@@ -334,7 +346,27 @@
             </div>
 
 
-            <!-- Descriptive statistical analysis -->
+{% if analysis_warnings %}
+
+<div class="scientific-warnings-panel">
+
+    <h3>Advanced Analysis Warnings</h3>
+
+    <ul>
+        {% for warning in analysis_warnings %}
+            <li>{{ warning }}</li>
+        {% endfor %}
+    </ul>
+
+</div>
+
+{% endif %}
+
+
+
+</section>
+<section class="scientific-tab-panel" id="scientific-panel-statistics" role="tabpanel" aria-labelledby="scientific-tab-statistics" tabindex="0">
+<!-- Descriptive statistical analysis -->
 
             {% if statistics_results is defined %}
 
@@ -501,34 +533,25 @@
             </div>
 
             {% endif %}
+</section>
+<section class="scientific-tab-panel" id="scientific-panel-correlations" role="tabpanel" aria-labelledby="scientific-tab-correlations" tabindex="0">
+{% include "scientific_correlation_results.html" %}
+</section>
+<section class="scientific-tab-panel" id="scientific-panel-outliers" role="tabpanel" aria-labelledby="scientific-tab-outliers" tabindex="0">
+{% include "scientific_outlier_results.html" %}
+</section>
+<section class="scientific-tab-panel" id="scientific-panel-graphs" role="tabpanel" aria-labelledby="scientific-tab-graphs" tabindex="0">
+{% include "scientific_graphs.html" %}
+</section>
+<section class="scientific-tab-panel" id="scientific-panel-calculations" role="tabpanel" aria-labelledby="scientific-tab-calculations" tabindex="0">
 
-
-            <!-- Scientific mathematical transparency -->
-
-            {% include "scientific_calculation_details.html" %}
-
-
-            <!-- Advanced statistical analysis -->
-
-            {% include "scientific_advanced_results.html" %}
-
-
-            <!-- Pearson correlation calculations -->
-
-            {% include "scientific_pearson_calculations.html" %}
-
-
-            <!-- Interactive scientific graphs -->
-
-            {% include "scientific_graphs.html" %}
-
-
-            <!-- Scientific graph mathematical transparency -->
-
-            {% include "scientific_graph_calculations.html" %}
-
-
-            <!-- Dataset preview -->
+        {% include "scientific_calculation_details.html" %}
+        {% include "scientific_pearson_calculations.html" %}
+        {% include "scientific_graph_calculations.html" %}
+        
+</section>
+<section class="scientific-tab-panel" id="scientific-panel-dataset" role="tabpanel" aria-labelledby="scientific-tab-dataset" tabindex="0">
+<!-- Dataset preview -->
 
             <div class="scientific-preview-panel">
 
@@ -598,13 +621,97 @@
                 </div>
 
             </div>
+</section>
 
-        </section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const workspace = document.querySelector(
+        ".scientific-data-workspace"
+    );
 
-        {% endif %}
+    if (!workspace) return;
 
+    const navigation = workspace.querySelector(
+        ".scientific-workspace-tabs"
+    );
 
-        <!-- Scientific analysis capabilities -->
+    if (!navigation) return;
+
+    const buttons = Array.from(
+        navigation.querySelectorAll("[data-scientific-tab]")
+    );
+
+    const panels = Array.from(
+        workspace.querySelectorAll(".scientific-tab-panel")
+    );
+
+    function activateTab(name) {
+        buttons.forEach(function (button) {
+            const selected =
+                button.dataset.scientificTab === name;
+
+            button.setAttribute(
+                "aria-selected",
+                String(selected)
+            );
+
+            button.tabIndex = selected ? 0 : -1;
+        });
+
+        panels.forEach(function (panel) {
+            panel.hidden =
+                panel.id !== "scientific-panel-" + name;
+        });
+
+        if (name === "graphs") {
+            requestAnimationFrame(function () {
+                if (!window.Plotly) return;
+
+                workspace.querySelectorAll(
+                    "#scientific-panel-graphs .js-plotly-plot"
+                ).forEach(function (graph) {
+                    window.Plotly.Plots.resize(graph);
+                });
+            });
+        }
+    }
+
+    buttons.forEach(function (button, index) {
+        button.addEventListener("click", function () {
+            activateTab(button.dataset.scientificTab);
+        });
+
+        button.addEventListener("keydown", function (event) {
+            let next = index;
+
+            if (event.key === "ArrowRight") {
+                next = (index + 1) % buttons.length;
+            } else if (event.key === "ArrowLeft") {
+                next = (index - 1 + buttons.length)
+                    % buttons.length;
+            } else if (event.key === "Home") {
+                next = 0;
+            } else if (event.key === "End") {
+                next = buttons.length - 1;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            buttons[next].focus();
+            activateTab(buttons[next].dataset.scientificTab);
+        });
+    });
+
+    navigation.hidden = false;
+    activateTab("overview");
+});
+</script>
+
+</section>
+{% endif %}
+
+<!-- Scientific analysis capabilities -->
 
         <h2>Scientific Analysis Capabilities</h2>
 
