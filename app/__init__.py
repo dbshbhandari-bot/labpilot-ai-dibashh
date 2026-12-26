@@ -1,4 +1,5 @@
-﻿import os
+﻿
+import os
 
 from flask import Flask, request, render_template
 from flask_wtf.csrf import CSRFProtect
@@ -37,11 +38,13 @@ def create_app():
     from app.routes.experiment_planner import experiment_planner_bp
     from app.routes.feedback import feedback_bp
     from app.routes.scientific_data import scientific_data_bp
+    from app.routes.scientific_image import scientific_image_bp
 
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(experiment_planner_bp)
     app.register_blueprint(feedback_bp)
     app.register_blueprint(scientific_data_bp)
+    app.register_blueprint(scientific_image_bp)
 
     @app.before_request
     def protect_selected_forms():
@@ -55,13 +58,19 @@ def create_app():
             "experiment_planner.analyse_ast_experiment",
             "experiment_planner.update_ast_measurement",
             "scientific_data.upload_dataset",
+            "scientific_image.analyse_image",
         )
 
-        # Reject oversized scientific dataset requests
+        scientific_upload_endpoints = (
+            "scientific_data.upload_dataset",
+            "scientific_image.analyse_image",
+        )
+
+        # Reject oversized scientific upload requests
         # before parsing uploaded files or form data.
         if (
             request.method == "POST"
-            and request.endpoint == "scientific_data.upload_dataset"
+            and request.endpoint in scientific_upload_endpoints
         ):
             maximum_size = app.config["MAX_CONTENT_LENGTH"]
 
@@ -89,6 +98,17 @@ def create_app():
                     "The uploaded request is too large. "
                     "Please upload a CSV or XLSX dataset "
                     "no larger than 5 MiB."
+                )
+            ), 413
+
+        if request.endpoint == "scientific_image.analyse_image":
+
+            return render_template(
+                "scientific_image_workspace.html",
+                error=(
+                    "The uploaded request is too large. "
+                    "Please upload a supported scientific "
+                    "image no larger than 5 MiB."
                 )
             ), 413
 

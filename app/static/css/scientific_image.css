@@ -1,0 +1,790 @@
+
+/* ==========================================
+   LabPilot AI - Scientific Image Analysis
+   Scientific Teal Design System
+   ========================================== */
+
+.si-workspace {
+    --si-primary: #15343e;
+    --si-accent: #0891b2;
+    --si-accent-dark: #0e7490;
+    --si-background: #edf5f7;
+    --si-surface: #ffffff;
+    --si-text: #18333f;
+    --si-muted: #607b86;
+    --si-border: #d5e3e9;
+
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+    background: var(--si-background);
+    color: var(--si-text);
+    border-radius: 16px;
+    line-height: 1.6;
+}
+
+.si-workspace,
+.si-workspace * {
+    box-sizing: border-box;
+}
+
+.si-workspace [hidden] {
+    display: none !important;
+}
+
+/* Header */
+
+.si-header {
+    position: relative;
+    padding: 32px;
+    margin-bottom: 24px;
+    background: var(--si-primary);
+    color: #ffffff;
+    border-radius: 14px;
+}
+
+.si-eyebrow {
+    margin-bottom: 10px;
+    color: #b6dce4;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.si-header h1 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.si-header p {
+    max-width: 760px;
+    margin: 0 0 18px;
+    color: #d3e7eb;
+    font-size: 14px;
+}
+
+.si-research-label {
+    display: inline-block;
+    padding: 5px 12px;
+    border: 1px solid #62828c;
+    border-radius: 20px;
+    color: #d3e7eb;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Cards */
+
+.si-card {
+    min-width: 0;
+    padding: 26px;
+    margin-bottom: 24px;
+    background: var(--si-surface);
+    border: 1px solid var(--si-border);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(21, 52, 62, 0.04);
+}
+
+.si-card h2 {
+    margin: 0 0 12px;
+    color: var(--si-primary);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.si-card h3 {
+    margin: 24px 0 12px;
+    color: var(--si-primary);
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.si-muted {
+    margin: 8px 0 16px;
+    color: var(--si-muted);
+    font-size: 13px;
+}
+
+.si-subcard {
+    min-width: 0;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid var(--si-border);
+    border-radius: 12px;
+}
+
+.si-subcard > h3 {
+    margin-top: 0;
+}
+
+/* Upload configuration */
+
+.si-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 26px;
+    margin: 20px 0;
+    background: #f5fafb;
+    border: 2px dashed #a8c6cf;
+    border-radius: 12px;
+}
+
+.si-upload label {
+    color: var(--si-primary);
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.si-upload input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--si-border);
+    border-radius: 8px;
+    color: var(--si-text);
+    font-size: 13px;
+}
+
+.si-upload input[type="file"]::file-selector-button {
+    padding: 9px 15px;
+    margin-right: 12px;
+    background: var(--si-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.si-upload small {
+    color: var(--si-muted);
+    font-size: 12px;
+}
+
+/* Form controls */
+
+.si-form-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.si-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.si-field label {
+    color: var(--si-primary);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.si-field input,
+.si-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #c5d7de;
+    border-radius: 8px;
+    color: var(--si-text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.si-field input:focus,
+.si-field select:focus {
+    outline: 2px solid var(--si-accent);
+    outline-offset: 2px;
+    border-color: var(--si-accent);
+}
+
+.si-field input:disabled {
+    background: #eef2f4;
+    color: #71848c;
+    cursor: not-allowed;
+}
+
+.si-field small {
+    color: var(--si-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.si-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 18px 0;
+    color: var(--si-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.si-checkbox input {
+    width: 17px;
+    height: 17px;
+    margin-top: 3px;
+    accent-color: var(--si-accent-dark);
+    flex-shrink: 0;
+}
+
+/* Primary action */
+
+.si-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 12px 24px;
+    margin-top: 20px;
+    background: var(--si-accent-dark);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.si-primary-button:hover {
+    background: var(--si-primary);
+}
+
+.si-primary-button:focus-visible,
+.si-tab:focus-visible,
+.si-details summary:focus-visible {
+    outline: 3px solid var(--si-accent);
+    outline-offset: 3px;
+}
+
+/* Scientific navigation tabs */
+
+.si-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 9px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    border: 1px solid var(--si-border);
+    border-radius: 12px;
+}
+
+.si-tab {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 10px 15px;
+    background: transparent;
+    color: var(--si-muted);
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.si-tab:hover {
+    background: #edf5f7;
+    color: var(--si-primary);
+}
+
+.si-tab.si-active {
+    background: var(--si-primary);
+    color: #ffffff;
+    border-color: var(--si-primary);
+}
+
+.si-panel {
+    min-width: 0;
+}
+
+/* Scientific metric cards */
+
+.si-metric-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.si-metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 110px;
+    padding: 17px;
+    background: #f6fafb;
+    border: 1px solid var(--si-border);
+    border-left: 3px solid var(--si-accent);
+    border-radius: 10px;
+}
+
+.si-metric-label {
+    margin-bottom: 8px;
+    color: var(--si-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.si-metric-value {
+    color: var(--si-primary);
+    font-size: clamp(19px, 2vw, 27px);
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.si-metric-unit {
+    margin-top: 5px;
+    color: var(--si-muted);
+    font-size: 11px;
+}
+
+/* Image visualisation */
+
+.si-image-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.si-image-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px;
+    margin: 0;
+    background: #f5fafb;
+    border: 1px solid var(--si-border);
+    border-radius: 12px;
+}
+
+.si-image-preview figcaption {
+    width: 100%;
+    color: var(--si-primary);
+    font-size: 13px;
+    font-weight: 650;
+    text-align: center;
+}
+
+.si-image-preview img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 460px;
+    object-fit: contain;
+    border: 1px solid #c5d7de;
+    border-radius: 6px;
+}
+
+/* Scientific histograms */
+
+.si-chart {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 320px;
+    padding: 12px;
+    margin: 20px 0 10px;
+    background: #ffffff;
+    border: 1px solid var(--si-border);
+    border-radius: 10px;
+}
+
+.si-chart canvas {
+    max-width: 100%;
+}
+
+/* Scientific result tables */
+
+.si-table-wrap {
+    width: 100%;
+    min-width: 0;
+    margin: 18px 0;
+    overflow-x: auto;
+    border: 1px solid var(--si-border);
+    border-radius: 10px;
+}
+
+.si-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--si-text);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.si-table th,
+.si-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--si-border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.si-table thead th {
+    background: var(--si-primary);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.si-table tbody th {
+    background: #f5fafb;
+    color: var(--si-primary);
+    font-weight: 600;
+}
+
+.si-table tbody tr:nth-child(even) {
+    background: #f8fbfc;
+}
+
+.si-table tbody tr:hover {
+    background: #edf5f7;
+}
+
+.si-table tbody tr:last-child td,
+.si-table tbody tr:last-child th {
+    border-bottom: none;
+}
+
+/* Expandable mathematical calculations */
+
+.si-details {
+    min-width: 0;
+    margin: 16px 0;
+    background: #f6fafb;
+    border: 1px solid var(--si-border);
+    border-radius: 9px;
+}
+
+.si-details summary {
+    padding: 14px 16px;
+    color: var(--si-accent-dark);
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.si-details summary:hover {
+    color: var(--si-primary);
+}
+
+.si-details[open] > summary {
+    border-bottom: 1px solid var(--si-border);
+}
+
+.si-details > :not(summary) {
+    margin: 14px 16px;
+}
+
+.si-table .si-details {
+    min-width: 120px;
+    margin: 0;
+}
+
+.si-table .si-details[open] {
+    width: min(440px, 65vw);
+}
+
+.si-table .si-details summary {
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.si-calculation-record {
+    display: grid;
+    grid-template-columns:
+        minmax(100px, 0.85fr)
+        minmax(0, 1.5fr);
+    gap: 0;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid var(--si-border);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.si-calculation-record dt {
+    min-width: 0;
+    padding: 9px;
+    color: var(--si-muted);
+    font-weight: 600;
+    border-bottom: 1px solid #e6eef1;
+    overflow-wrap: anywhere;
+}
+
+.si-calculation-record dd {
+    min-width: 0;
+    margin: 0;
+    padding: 9px;
+    color: var(--si-text);
+    border-bottom: 1px solid #e6eef1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.si-calculation-record .si-calculation-record {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px;
+    background: #f8fbfc;
+}
+
+.si-calculation-record .si-calculation-record dt {
+    padding-bottom: 2px;
+    border-bottom: none;
+}
+
+.si-calculation-record .si-calculation-record dd {
+    padding-top: 2px;
+}
+
+/* Mathematical formula explanations */
+
+.si-formula {
+    padding: 20px;
+    margin: 16px 0;
+    background: #f6fafb;
+    border: 1px solid var(--si-border);
+    border-left: 3px solid var(--si-accent);
+    border-radius: 10px;
+}
+
+.si-formula h3 {
+    margin: 0 0 12px;
+}
+
+.si-formula code {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 10px 14px;
+    margin: 10px 0;
+    background: #e4f0f3;
+    color: var(--si-primary);
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.si-formula p {
+    margin: 10px 0 0;
+    color: var(--si-muted);
+    font-size: 13px;
+}
+
+/* Scientific warnings and researcher review */
+
+.si-review {
+    padding: 20px;
+    margin: 22px 0;
+    background: #fffaf0;
+    border: 1px solid #e8d6a8;
+    border-left: 4px solid #b88b2b;
+    border-radius: 10px;
+}
+
+.si-review h3 {
+    margin: 0 0 10px;
+    color: #725519;
+}
+
+.si-review p {
+    margin: 8px 0;
+    color: #6b582f;
+    font-size: 13px;
+}
+
+.si-warning-list {
+    padding: 12px 18px 12px 34px;
+    margin: 16px 0;
+    background: #fffaf0;
+    color: #6b582f;
+    border: 1px solid #e8d6a8;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.si-warning-list li {
+    margin: 7px 0;
+}
+
+/* Error handling */
+
+.si-error {
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    background: #fff3f2;
+    color: #9b302c;
+    border: 1px solid #edc4c0;
+    border-left: 4px solid #b9433e;
+    border-radius: 10px;
+}
+
+.si-error strong {
+    font-size: 15px;
+}
+
+.si-error p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Footer */
+
+.si-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 18px 4px;
+    color: var(--si-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.si-footer span {
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+
+    .si-workspace {
+        padding: 16px;
+    }
+
+    .si-header {
+        padding: 24px;
+    }
+
+    .si-card {
+        padding: 20px;
+    }
+
+    .si-image-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .si-chart {
+        height: 280px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .si-workspace {
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    .si-header,
+    .si-card {
+        padding: 16px;
+    }
+
+    .si-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .si-metric-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .si-metric {
+        min-height: 95px;
+        padding: 12px;
+    }
+
+    .si-metric-value {
+        font-size: 19px;
+    }
+
+    .si-tabs {
+        gap: 5px;
+        padding: 6px;
+    }
+
+    .si-tab {
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+
+    .si-primary-button {
+        width: 100%;
+    }
+
+    .si-calculation-record {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .si-calculation-record dt {
+        padding-bottom: 2px;
+        border-bottom: none;
+    }
+
+    .si-calculation-record dd {
+        padding-top: 2px;
+    }
+
+    .si-chart {
+        height: 240px;
+    }
+
+    .si-subcard {
+        padding: 12px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .si-workspace * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}

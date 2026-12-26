@@ -1,0 +1,2361 @@
+
+{% extends "base.html" %}
+
+{% macro calculation_record(record) %}
+
+    {% if record is mapping %}
+
+        <dl class="si-calculation-record">
+
+            {% for key, value in record.items() %}
+
+                <dt>
+                    {{ key.replace('_', ' ') | capitalize }}
+                </dt>
+
+                <dd>
+
+                    {% if value is mapping %}
+
+                        {{ calculation_record(value) }}
+
+                    {% elif value is none %}
+
+                        Not applicable
+
+                    {% else %}
+
+                        {{ value }}
+
+                    {% endif %}
+
+                </dd>
+
+            {% endfor %}
+
+        </dl>
+
+    {% else %}
+
+        {{ record }}
+
+    {% endif %}
+
+{% endmacro %}
+
+
+{% macro metric(label, value, unit="") %}
+
+    <div class="si-metric">
+
+        <span class="si-metric-label">
+            {{ label }}
+        </span>
+
+        <strong class="si-metric-value">
+            {{ value }}
+        </strong>
+
+        {% if unit %}
+
+            <span class="si-metric-unit">
+                {{ unit }}
+            </span>
+
+        {% endif %}
+
+    </div>
+
+{% endmacro %}
+
+
+{% block content %}
+
+{% set image_form_values = {} if request.content_length is not none and request.content_length > config.MAX_CONTENT_LENGTH else request.form %}
+
+
+<link
+    rel="stylesheet"
+    href="{{ url_for(
+        'static',
+        filename='css/scientific_image.css'
+    ) }}"
+>
+
+<div class="si-workspace">
+
+    <header class="si-header">
+
+        <div class="si-eyebrow">
+            LABPILOT AI / SCIENTIFIC INTELLIGENCE
+        </div>
+
+        <h1>Scientific Image Analysis</h1>
+
+        <p>
+            Analyse scientific images, quantify connected
+            objects and investigate their physical
+            and morphological properties.
+        </p>
+
+        <span class="si-research-label">
+            Research use only
+        </span>
+
+    </header>
+
+
+    {% if error %}
+
+        <div class="si-error" role="alert">
+
+            <strong>Analysis could not be completed</strong>
+
+            <p>{{ error }}</p>
+
+        </div>
+
+    {% endif %}
+
+
+    <section class="si-card">
+
+        <h2>Scientific image configuration</h2>
+
+        <p class="si-muted">
+            Upload an image and configure the scientific
+            measurement parameters.
+        </p>
+
+        <form
+            action="{{ url_for(
+                'scientific_image.analyse_image'
+            ) }}"
+            method="POST"
+            enctype="multipart/form-data"
+            id="si-analysis-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="si-upload">
+
+                <label for="si-image">
+                    Select scientific image
+                </label>
+
+                <input
+                    type="file"
+                    id="si-image"
+                    name="image"
+                    accept=".png,.jpg,.jpeg,.tif,.tiff"
+                    required
+                >
+
+                <small>
+                    PNG, JPEG or TIFF.
+                    Maximum 5 MiB and 4 million pixels.
+                    Supported grayscale and RGB images only.
+                </small>
+
+            </div>
+
+            <h3>Segmentation settings</h3>
+
+            <div class="si-form-grid">
+
+                <div class="si-field">
+
+                    <label for="si-method">
+                        Segmentation method
+                    </label>
+
+                    <select
+                        id="si-method"
+                        name="method"
+                    >
+
+                        <option
+                            value="otsu"
+                            {% if image_form_values.get(
+                                'method', 'otsu'
+                            ) == 'otsu' %}selected{% endif %}
+                        >
+                            Automatic Otsu
+                        </option>
+
+                        <option
+                            value="manual"
+                            {% if image_form_values.get(
+                                'method'
+                            ) == 'manual' %}selected{% endif %}
+                        >
+                            Manual threshold
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="si-field">
+
+                    <label for="si-polarity">
+                        Object polarity
+                    </label>
+
+                    <select
+                        id="si-polarity"
+                        name="polarity"
+                    >
+
+                        <option
+                            value="dark"
+                            {% if image_form_values.get(
+                                'polarity', 'dark'
+                            ) == 'dark' %}selected{% endif %}
+                        >
+                            Dark objects
+                        </option>
+
+                        <option
+                            value="bright"
+                            {% if image_form_values.get(
+                                'polarity'
+                            ) == 'bright' %}selected{% endif %}
+                        >
+                            Bright objects
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="si-field">
+
+                    <label for="si-channel">
+                        Analysis channel
+                    </label>
+
+                    <select
+                        id="si-channel"
+                        name="channel"
+                    >
+
+                        {% for value, label in [
+                            ('', 'Automatic grayscale'),
+                            ('grayscale', 'Grayscale'),
+                            ('red', 'Red'),
+                            ('green', 'Green'),
+                            ('blue', 'Blue')
+                        ] %}
+
+                            <option
+                                value="{{ value }}"
+                                {% if image_form_values.get(
+                                    'channel', ''
+                                ) == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <small>
+                        Select an explicit colour channel
+                        for RGB images.
+                    </small>
+
+                </div>
+
+                <div class="si-field">
+
+                    <label for="si-threshold">
+                        Manual threshold
+                    </label>
+
+                    <input
+                        type="number"
+                        id="si-threshold"
+                        name="threshold"
+                        min="0"
+                        max="65535"
+                        step="1"
+                        value="{{ image_form_values.get(
+                            'threshold', ''
+                        ) }}"
+                        placeholder="Manual mode only"
+                    >
+
+                    <small>
+                        8-bit: 0–255.
+                        16-bit: 0–65535.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <h3>Object detection settings</h3>
+
+            <div class="si-form-grid">
+
+                <div class="si-field">
+
+                    <label for="si-minimum-area">
+                        Minimum object area (px²)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="si-minimum-area"
+                        name="minimum_area"
+                        min="1"
+                        step="1"
+                        value="{{ image_form_values.get(
+                            'minimum_area', '1'
+                        ) }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="si-field">
+
+                    <label for="si-maximum-area">
+                        Maximum object area (px²)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="si-maximum-area"
+                        name="maximum_area"
+                        min="1"
+                        step="1"
+                        value="{{ image_form_values.get(
+                            'maximum_area', ''
+                        ) }}"
+                        placeholder="No maximum"
+                    >
+
+                </div>
+
+                <div class="si-field">
+
+                    <label for="si-connectivity">
+                        Pixel connectivity
+                    </label>
+
+                    <select
+                        id="si-connectivity"
+                        name="connectivity"
+                    >
+
+                        <option
+                            value="8"
+                            {% if image_form_values.get(
+                                'connectivity', '8'
+                            ) == '8' %}selected{% endif %}
+                        >
+                            8-connected
+                        </option>
+
+                        <option
+                            value="4"
+                            {% if image_form_values.get(
+                                'connectivity'
+                            ) == '4' %}selected{% endif %}
+                        >
+                            4-connected
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <label class="si-checkbox">
+
+                <input
+                    type="checkbox"
+                    name="exclude_border_objects"
+                    value="yes"
+                    {% if image_form_values.get(
+                        'exclude_border_objects'
+                    ) == 'yes' %}checked{% endif %}
+                >
+
+                Exclude objects touching the image boundary
+
+            </label>
+
+
+            <details class="si-details">
+
+                <summary>
+                    Optional physical scale calibration
+                </summary>
+
+                <p class="si-muted">
+                    Provide a known physical reference
+                    measured in the original image.
+                    Leave both reference fields empty
+                    to report measurements in pixels.
+                </p>
+
+                <div class="si-form-grid">
+
+                    <div class="si-field">
+
+                        <label for="si-reference-pixels">
+                            Reference pixel length
+                        </label>
+
+                        <input
+                            type="number"
+                            id="si-reference-pixels"
+                            name="reference_pixels"
+                            min="0"
+                            step="any"
+                            value="{{ image_form_values.get(
+                                'reference_pixels', ''
+                            ) }}"
+                            placeholder="e.g. 200"
+                        >
+
+                    </div>
+
+                    <div class="si-field">
+
+                        <label for="si-reference-length">
+                            Reference physical length
+                        </label>
+
+                        <input
+                            type="number"
+                            id="si-reference-length"
+                            name="reference_length"
+                            min="0"
+                            step="any"
+                            value="{{ image_form_values.get(
+                                'reference_length', ''
+                            ) }}"
+                            placeholder="e.g. 100"
+                        >
+
+                    </div>
+
+                    <div class="si-field">
+
+                        <label for="si-calibration-unit">
+                            Physical measurement unit
+                        </label>
+
+                        <select
+                            id="si-calibration-unit"
+                            name="calibration_unit"
+                        >
+
+                            {% for value, label in [
+                                ('nm', 'Nanometres (nm)'),
+                                ('um', 'Micrometres (µm)'),
+                                ('mm', 'Millimetres (mm)'),
+                                ('cm', 'Centimetres (cm)')
+                            ] %}
+
+                                <option
+                                    value="{{ value }}"
+                                    {% if image_form_values.get(
+                                        'calibration_unit', 'um'
+                                    ) == value %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </details>
+
+            <button
+                type="submit"
+                class="si-primary-button"
+            >
+                Analyse scientific image
+            </button>
+
+            <p class="si-muted">
+                Select the image again when changing
+                analysis settings. Uploaded images are
+                not permanently saved by this workspace.
+            </p>
+
+        </form>
+
+    </section>
+
+
+    {% if results %}
+
+        {% set metadata = results.metadata %}
+        {% set statistics = results.statistics %}
+        {% set segmentation = results.segmentation %}
+        {% set counting = results.counting %}
+        {% set morphology = results.morphology %}
+        {% set calibration = results.calibration %}
+
+
+        <nav
+            class="si-tabs"
+            id="si-tabs"
+            aria-label="Scientific image results"
+            hidden
+        >
+
+            {% for tab in [
+                'Overview',
+                'Intensity',
+                'Segmentation',
+                'Objects',
+                'Morphology',
+                'Calibration',
+                'Calculations'
+            ] %}
+
+                <button
+                    type="button"
+                    class="si-tab"
+                    id="si-tab-{{ tab | lower }}"
+                    data-si-tab="{{ tab | lower }}"
+                    aria-controls="si-panel-{{ tab | lower }}"
+                >
+                    {{ tab }}
+                </button>
+
+            {% endfor %}
+
+        </nav>
+
+
+        <!-- OVERVIEW -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-overview"
+            data-si-panel="overview"
+        >
+
+            <h2>Scientific analysis overview</h2>
+
+            <div class="si-metric-grid">
+
+                {{ metric(
+                    "Detected objects",
+                    counting.detected_object_count
+                ) }}
+
+                {{ metric(
+                    "Accepted objects",
+                    counting.accepted_object_count
+                ) }}
+
+                {{ metric(
+                    "Excluded objects",
+                    counting.excluded_object_count
+                ) }}
+
+                {{ metric(
+                    "Image dimensions",
+                    metadata.width ~ " × " ~ metadata.height,
+                    "pixels"
+                ) }}
+
+                {{ metric(
+                    "Scientific bit depth",
+                    metadata.bit_depth,
+                    "bits"
+                ) }}
+
+                {{ metric(
+                    "Foreground coverage",
+                    "%.4f" | format(
+                        segmentation.foreground_percentage
+                    ),
+                    "%"
+                ) }}
+
+            </div>
+
+            <div class="si-image-grid">
+
+                <figure class="si-image-preview">
+
+                    <figcaption>
+                        Original image preview
+                    </figcaption>
+
+                    <img
+                        src="{{ results.original_preview }}"
+                        alt="Uploaded scientific image preview"
+                    >
+
+                </figure>
+
+                <figure class="si-image-preview">
+
+                    <figcaption>
+                        Segmentation mask
+                    </figcaption>
+
+                    <img
+                        src="{{ results.mask_preview }}"
+                        alt="Binary scientific segmentation mask"
+                    >
+
+                </figure>
+
+            </div>
+
+            <p class="si-muted">
+                {{ results.preview_notice }}
+            </p>
+
+            <h3>Image metadata</h3>
+
+            <div class="si-table-wrap">
+
+                <table class="si-table">
+
+                    <tbody>
+
+                        {% for label, value in [
+                            ('Filename', metadata.filename),
+                            ('Format', metadata.format),
+                            ('File size (bytes)',
+                                metadata.file_size_bytes),
+                            ('Width (px)', metadata.width),
+                            ('Height (px)', metadata.height),
+                            ('Total pixels',
+                                metadata.total_pixels),
+                            ('Colour mode',
+                                metadata.colour_mode),
+                            ('Channels', metadata.channels),
+                            ('Source bit depth',
+                                metadata.source_bit_depth),
+                            ('Decoded bit depth',
+                                metadata.bit_depth),
+                            ('Data type', metadata.data_type)
+                        ] %}
+
+                            <tr>
+                                <th scope="row">
+                                    {{ label }}
+                                </th>
+                                <td>{{ value }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="si-review">
+
+                <h3>Researcher review required</h3>
+
+                <p>
+                    Connected objects are computational
+                    detections, not independently confirmed
+                    biological colonies or cells.
+                </p>
+
+                <p>
+                    Review the original image, segmentation,
+                    object filters and measurement limitations
+                    before interpreting these results.
+                </p>
+
+                <div class="si-metric-grid">
+
+                    {{ metric(
+                        "Original automated count",
+                        counting.accepted_object_count
+                    ) }}
+
+                    <div class="si-metric">
+
+                        <span class="si-metric-label">
+                            Researcher-confirmed count
+                        </span>
+
+                        <strong
+                            class="si-metric-value"
+                            id="si-reviewed-count"
+                            aria-live="polite"
+                        >Pending</strong>
+
+                    </div>
+
+                    <div class="si-metric">
+
+                        <span class="si-metric-label">
+                            Count adjustment
+                        </span>
+
+                        <strong
+                            class="si-metric-value"
+                            id="si-count-adjustment"
+                        >Pending</strong>
+
+                    </div>
+
+                </div>
+
+                <label class="si-checkbox">
+
+                    <input
+                        type="checkbox"
+                        id="si-review-confirmed"
+                    >
+
+                    I have reviewed the original image,
+                    segmentation mask, object filters
+                    and scientific limitations.
+
+                </label>
+
+                <div class="si-form-grid">
+
+                    <div class="si-field">
+
+                        <label for="si-manual-count">
+                            Researcher-confirmed object count
+                        </label>
+
+                        <input
+                            type="number"
+                            id="si-manual-count"
+                            min="0"
+                            max="{{ metadata.total_pixels }}"
+                            step="1"
+                            value="{{ counting.accepted_object_count }}"
+                            data-original-count="{{ counting.accepted_object_count }}"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="si-field">
+
+                        <label for="si-correction-reason">
+                            Reason for correction
+                        </label>
+
+                        <input
+                            type="text"
+                            id="si-correction-reason"
+                            maxlength="500"
+                            placeholder="Required if the count changes"
+                        >
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="si-primary-button"
+                    id="si-complete-review"
+                    disabled
+                >
+                    Complete researcher review
+                </button>
+
+                <button
+                    type="button"
+                    class="si-primary-button"
+                    id="si-reset-review"
+                    disabled
+                >
+                    Reset review
+                </button>
+
+                <p
+                    id="si-review-status"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Researcher review pending.
+                </p>
+
+                <p class="si-muted">
+                    Manual count corrections do not modify
+                    the original automated count, segmentation,
+                    object areas or morphological measurements.
+                </p>
+
+                <p class="si-muted">
+                    This review is temporary and exists only
+                    on the current page. It is not saved as
+                    a permanent scientific audit record.
+                </p>
+
+
+            </div>
+
+            <details class="si-details">
+
+                <summary>
+                    Scientific warnings and limitations
+                    ({{ results.warnings | length }})
+                </summary>
+
+                <ul class="si-warning-list">
+
+                    {% for warning in results.warnings %}
+
+                        <li>{{ warning }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </details>
+
+        </section>
+
+
+        <!-- INTENSITY -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-intensity"
+            data-si-panel="intensity"
+        >
+
+            <h2>Scientific intensity analysis</h2>
+
+            <p class="si-muted">
+                Statistics describe recorded digital
+                pixel intensities, not independently
+                calibrated physical light measurements.
+            </p>
+
+            {% for channel in statistics.channel_statistics %}
+
+                <article class="si-subcard">
+
+                    <h3>
+                        {{ channel.channel }} channel
+                    </h3>
+
+                    <div class="si-metric-grid">
+
+                        {{ metric(
+                            "Mean intensity",
+                            "%.6g" | format(
+                                channel.mean_intensity
+                            )
+                        ) }}
+
+                        {{ metric(
+                            "Median intensity",
+                            "%.6g" | format(
+                                channel.median_intensity
+                            )
+                        ) }}
+
+                        {{ metric(
+                            "Population variance",
+                            "%.6g" | format(
+                                channel.population_variance
+                            )
+                        ) }}
+
+                        {{ metric(
+                            "Population standard deviation",
+                            "%.6g" | format(
+                                channel.population_standard_deviation
+                            )
+                        ) }}
+
+                        {{ metric(
+                            "Minimum intensity",
+                            channel.minimum_intensity
+                        ) }}
+
+                        {{ metric(
+                            "Maximum intensity",
+                            channel.maximum_intensity
+                        ) }}
+
+                        {{ metric(
+                            "Intensity range",
+                            channel.intensity_range
+                        ) }}
+
+                        {{ metric(
+                            "RMS contrast",
+                            "%.6g" | format(
+                                channel.rms_contrast
+                            )
+                        ) }}
+
+                        {{ metric(
+                            "Maximum-value pixels",
+                            "%.4f" | format(
+                                channel.maximum_value_percentage
+                            ),
+                            "%"
+                        ) }}
+
+                    </div>
+
+                    <div class="si-chart">
+
+                        <canvas
+                            id="si-histogram-{{ loop.index }}"
+                            role="img"
+                            aria-label="{{ channel.channel }} intensity histogram"
+                        ></canvas>
+
+                    </div>
+
+                    <p class="si-muted">
+                        Histogram frequencies are aggregated
+                        into up to 256 display bins.
+                        Scientific statistics use the
+                        original intensity values.
+                    </p>
+
+                    <details class="si-details">
+
+                        <summary>
+                            View Mathematical Calculations
+                        </summary>
+
+                        {{ calculation_record(
+                            channel.mathematical_calculations
+                        ) }}
+
+                    </details>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- SEGMENTATION -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-segmentation"
+            data-si-panel="segmentation"
+        >
+
+            <h2>Scientific image segmentation</h2>
+
+            <div class="si-metric-grid">
+
+                {{ metric(
+                    "Method",
+                    segmentation.method | upper
+                ) }}
+
+                {{ metric(
+                    "Selected threshold",
+                    segmentation.threshold
+                ) }}
+
+                {{ metric(
+                    "Analysis channel",
+                    segmentation.selected_channel | capitalize
+                ) }}
+
+                {{ metric(
+                    "Foreground pixels",
+                    segmentation.foreground_pixels
+                ) }}
+
+                {{ metric(
+                    "Background pixels",
+                    segmentation.background_pixels
+                ) }}
+
+                {{ metric(
+                    "Foreground percentage",
+                    "%.4f" | format(
+                        segmentation.foreground_percentage
+                    ),
+                    "%"
+                ) }}
+
+            </div>
+
+            <figure class="si-image-preview">
+
+                <figcaption>
+                    White: foreground.
+                    Black: background.
+                </figcaption>
+
+                <img
+                    src="{{ results.mask_preview }}"
+                    alt="Foreground and background segmentation"
+                >
+
+            </figure>
+
+            <p>
+                Object polarity:
+                <strong>
+                    {{ segmentation.polarity | capitalize }}
+                </strong>
+            </p>
+
+            <details class="si-details">
+
+                <summary>
+                    View Mathematical Calculations
+                </summary>
+
+                {{ calculation_record(
+                    segmentation.mathematical_calculations
+                ) }}
+
+            </details>
+
+            <ul class="si-warning-list">
+
+                {% for warning in segmentation.warnings %}
+
+                    <li>{{ warning }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+
+        <!-- OBJECTS -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-objects"
+            data-si-panel="objects"
+        >
+
+            <h2>Scientific object detection</h2>
+
+            <div class="si-metric-grid">
+
+                {{ metric(
+                    "Detected objects",
+                    counting.detected_object_count
+                ) }}
+
+                {{ metric(
+                    "Accepted objects",
+                    counting.accepted_object_count
+                ) }}
+
+                {{ metric(
+                    "Excluded objects",
+                    counting.excluded_object_count
+                ) }}
+
+                {{ metric(
+                    "Border objects",
+                    counting.border_object_count
+                ) }}
+
+                {{ metric(
+                    "Accepted area",
+                    counting.accepted_area_pixels,
+                    "px²"
+                ) }}
+
+                {{ metric(
+                    "Excluded area",
+                    counting.excluded_area_pixels,
+                    "px²"
+                ) }}
+
+            </div>
+
+            <h3>Accepted objects</h3>
+
+            <div class="si-table-wrap">
+
+                <table class="si-table">
+
+                    <thead>
+
+                        <tr>
+                            <th scope="col">Object ID</th>
+                            <th scope="col">Area (px²)</th>
+                            <th scope="col">Width (px)</th>
+                            <th scope="col">Height (px)</th>
+                            <th scope="col">Border</th>
+                            <th scope="col">Calculations</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for object in counting.accepted_objects %}
+
+                            <tr>
+
+                                <td>{{ object.object_id }}</td>
+
+                                <td>{{ object.area_pixels }}</td>
+
+                                <td>
+                                    {{ object.bounding_box.width_pixels }}
+                                </td>
+
+                                <td>
+                                    {{ object.bounding_box.height_pixels }}
+                                </td>
+
+                                <td>
+                                    {{ 'Yes' if object.touches_border else 'No' }}
+                                </td>
+
+                                <td>
+
+                                    <details class="si-details">
+
+                                        <summary>View</summary>
+
+                                        {{ calculation_record(
+                                            object.mathematical_calculations
+                                        ) }}
+
+                                    </details>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="6">
+                                    No accepted objects.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <h3>Excluded objects</h3>
+
+            <div class="si-table-wrap">
+
+                <table class="si-table">
+
+                    <thead>
+
+                        <tr>
+                            <th scope="col">Object ID</th>
+                            <th scope="col">Area (px²)</th>
+                            <th scope="col">Exclusion reasons</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for object in counting.excluded_objects %}
+
+                            <tr>
+
+                                <td>{{ object.object_id }}</td>
+
+                                <td>{{ object.area_pixels }}</td>
+
+                                <td>
+                                    {{ object.exclusion_reasons | join(', ') }}
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="3">
+                                    No excluded objects.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <details class="si-details">
+
+                <summary>
+                    View Object Counting Calculations
+                </summary>
+
+                {{ calculation_record(
+                    counting.mathematical_calculations
+                ) }}
+
+            </details>
+
+        </section>
+
+
+        <!-- MORPHOLOGY -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-morphology"
+            data-si-panel="morphology"
+        >
+
+            <h2>Scientific morphological analysis</h2>
+
+            <p>
+                {{ morphology.perimeter_method }}
+            </p>
+
+            <p class="si-muted">
+                Shape measurements are calculated from
+                segmented two-dimensional regions.
+                Perimeter and circularity depend on
+                image resolution and orientation.
+            </p>
+
+            <div class="si-table-wrap">
+
+                <table class="si-table">
+
+                    <thead>
+
+                        <tr>
+                            <th scope="col">Object</th>
+                            <th scope="col">Area (px²)</th>
+                            <th scope="col">Perimeter (px)</th>
+                            <th scope="col">Diameter (px)</th>
+                            <th scope="col">Circularity</th>
+                            <th scope="col">Aspect ratio</th>
+                            <th scope="col">Extent</th>
+                            <th scope="col">Details</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for object in morphology.objects %}
+
+                            <tr>
+
+                                <td>{{ object.object_id }}</td>
+
+                                <td>{{ object.area_pixels }}</td>
+
+                                <td>{{ object.perimeter_pixels }}</td>
+
+                                <td>
+                                    {{ "%.6g" | format(
+                                        object.equivalent_diameter_pixels
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.6g" | format(
+                                        object.circularity
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.6g" | format(
+                                        object.aspect_ratio
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    {{ "%.6g" | format(
+                                        object.extent
+                                    ) }}
+                                </td>
+
+                                <td>
+
+                                    <details class="si-details">
+
+                                        <summary>
+                                            Calculations
+                                        </summary>
+
+                                        {{ calculation_record(
+                                            object.mathematical_calculations
+                                        ) }}
+
+                                        {% if object.warnings %}
+
+                                            <ul class="si-warning-list">
+
+                                                {% for warning in object.warnings %}
+
+                                                    <li>
+                                                        {{ warning }}
+                                                    </li>
+
+                                                {% endfor %}
+
+                                            </ul>
+
+                                        {% endif %}
+
+                                    </details>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="8">
+                                    No morphological objects available.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <ul class="si-warning-list">
+
+                {% for warning in morphology.warnings %}
+
+                    <li>{{ warning }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+
+        <!-- CALIBRATION -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-calibration"
+            data-si-panel="calibration"
+        >
+
+            <h2>Scientific scale calibration</h2>
+
+            {% if calibration %}
+
+                <div class="si-metric-grid">
+
+                    {{ metric(
+                        "Reference pixel length",
+                        calibration.reference_pixels,
+                        "px"
+                    ) }}
+
+                    {{ metric(
+                        "Reference physical length",
+                        calibration.reference_length,
+                        calibration.display_unit
+                    ) }}
+
+                    {{ metric(
+                        "Physical scale",
+                        "%.8g" | format(
+                            calibration.physical_units_per_pixel
+                        ),
+                        calibration.display_unit ~ "/px"
+                    ) }}
+
+                    {{ metric(
+                        "Physical area scale",
+                        "%.8g" | format(
+                            calibration.physical_area_per_square_pixel
+                        ),
+                        calibration.display_unit ~ "²/px²"
+                    ) }}
+
+                </div>
+
+                <details class="si-details">
+
+                    <summary>
+                        View Scale Calibration Calculations
+                    </summary>
+
+                    {{ calculation_record(
+                        calibration.mathematical_calculations
+                    ) }}
+
+                </details>
+
+                <h3>Calibrated object measurements</h3>
+
+                <div class="si-table-wrap">
+
+                    <table class="si-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col">Object</th>
+
+                                <th scope="col">
+                                    Area
+                                    ({{ calibration.display_unit }}²)
+                                </th>
+
+                                <th scope="col">
+                                    Perimeter
+                                    ({{ calibration.display_unit }})
+                                </th>
+
+                                <th scope="col">
+                                    Equivalent diameter
+                                    ({{ calibration.display_unit }})
+                                </th>
+
+                                <th scope="col">Calculations</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for object in morphology.objects %}
+
+                                {% set physical = object.calibrated_measurements %}
+
+                                <tr>
+
+                                    <td>{{ object.object_id }}</td>
+
+                                    <td>
+                                        {{ "%.8g" | format(
+                                            physical.area.physical_area
+                                        ) }}
+                                    </td>
+
+                                    <td>
+                                        {{ "%.8g" | format(
+                                            physical.perimeter.physical_length
+                                        ) }}
+                                    </td>
+
+                                    <td>
+                                        {{ "%.8g" | format(
+                                            physical.equivalent_diameter.physical_length
+                                        ) }}
+                                    </td>
+
+                                    <td>
+
+                                        <details class="si-details">
+
+                                            <summary>View</summary>
+
+                                            {{ calculation_record(
+                                                physical
+                                            ) }}
+
+                                        </details>
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="5">
+                                        No accepted objects.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <ul class="si-warning-list">
+
+                    {% for warning in calibration.warnings %}
+
+                        <li>{{ warning }}</li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <p class="si-muted">
+                    Exact arithmetic records do not establish
+                    exact physical measurement accuracy.
+                    Equivalent diameter contains a numerical
+                    approximation before unit conversion.
+                </p>
+
+            {% else %}
+
+                <div class="si-review">
+
+                    <h3>No physical calibration applied</h3>
+
+                    <p>
+                        Measurements are reported in pixels
+                        and square pixels.
+                    </p>
+
+                    <p>
+                        Supply a known reference length
+                        in the configuration form to
+                        calculate physical measurements.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- CALCULATIONS -->
+
+        <section
+            class="si-card si-panel"
+            id="si-panel-calculations"
+            data-si-panel="calculations"
+        >
+
+            <h2>Mathematical transparency</h2>
+
+            <p class="si-muted">
+                Inspect the mathematical methods,
+                recorded input values, intermediate
+                calculations and final results.
+            </p>
+
+            <div class="si-formula">
+
+                <h3>Object area</h3>
+
+                <code>A = N</code>
+
+                <p>
+                    A is the object area in square pixels.
+                    N is the number of foreground pixels
+                    belonging to the connected object.
+                </p>
+
+            </div>
+
+            <div class="si-formula">
+
+                <h3>Object perimeter</h3>
+
+                <code>P = T + B + L + R</code>
+
+                <p>
+                    T, B, L and R are the counts of exposed
+                    top, bottom, left and right pixel edges.
+                    P is the estimated perimeter in pixels.
+                </p>
+
+            </div>
+
+            <div class="si-formula">
+
+                <h3>Equivalent diameter</h3>
+
+                <code>D = 2 × √(A / π)</code>
+
+                <p>
+                    D is the diameter of a hypothetical
+                    circle with the same area A.
+                </p>
+
+            </div>
+
+            <div class="si-formula">
+
+                <h3>Circularity</h3>
+
+                <code>C = 4 × π × A / P²</code>
+
+                <p>
+                    C is a dimensionless shape measurement.
+                    A is area and P is the selected
+                    perimeter estimate.
+                </p>
+
+            </div>
+
+            <div class="si-formula">
+
+                <h3>Aspect ratio</h3>
+
+                <code>AR = W / H</code>
+
+                <p>
+                    W and H are the width and height
+                    of the axis-aligned bounding box.
+                </p>
+
+            </div>
+
+            <div class="si-formula">
+
+                <h3>Extent</h3>
+
+                <code>E = A / (W × H)</code>
+
+                <p>
+                    E is the proportion of the bounding
+                    box occupied by the object.
+                </p>
+
+            </div>
+
+            <div class="si-formula">
+
+                <h3>Physical scale conversion</h3>
+
+                <code>S = Lref / Pref</code>
+
+                <p>
+                    S is the physical length per pixel.
+                    Lref is the known physical reference
+                    length and Pref is its pixel length.
+                </p>
+
+                <code>Physical length = Pixel length × S</code>
+
+                <code>Physical area = Pixel area × S²</code>
+
+            </div>
+
+
+            {% for channel in statistics.channel_statistics %}
+
+                <details class="si-details">
+
+                    <summary>
+                        {{ channel.channel }} intensity calculations
+                    </summary>
+
+                    {{ calculation_record(
+                        channel.mathematical_calculations
+                    ) }}
+
+                </details>
+
+            {% endfor %}
+
+            <details class="si-details">
+
+                <summary>
+                    Segmentation calculations
+                </summary>
+
+                {{ calculation_record(
+                    segmentation.mathematical_calculations
+                ) }}
+
+            </details>
+
+            <details class="si-details">
+
+                <summary>
+                    Object counting calculations
+                </summary>
+
+                {{ calculation_record(
+                    counting.mathematical_calculations
+                ) }}
+
+            </details>
+
+            {% if calibration %}
+
+                <details class="si-details">
+
+                    <summary>
+                        Physical calibration calculations
+                    </summary>
+
+                    {{ calculation_record(
+                        calibration.mathematical_calculations
+                    ) }}
+
+                </details>
+
+            {% endif %}
+
+            <p class="si-muted">
+                Individual object calculations are available
+                in the Objects, Morphology and Calibration
+                tabs.
+            </p>
+
+        </section>
+
+    {% endif %}
+
+
+    <footer class="si-footer">
+
+        LabPilot AI — Scientific Image Analysis
+
+        <span>
+            Research use only. Not a clinical
+            diagnostic or automated biological
+            identification system.
+        </span>
+
+    </footer>
+
+</div>
+
+
+{% if results %}
+
+<script
+    type="application/json"
+    id="si-histogram-data"
+>
+    {{ results.statistics.channel_statistics | tojson }}
+</script>
+
+{% endif %}
+
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    const method = document.getElementById("si-method");
+    const threshold = document.getElementById("si-threshold");
+
+    function updateThreshold() {
+
+        if (!method || !threshold) {
+            return;
+        }
+
+        const manual = method.value === "manual";
+
+        threshold.disabled = !manual;
+        threshold.required = manual;
+
+    }
+
+    if (method) {
+
+        method.addEventListener(
+            "change",
+            updateThreshold
+        );
+
+        updateThreshold();
+
+    }
+
+
+    const navigation = document.getElementById("si-tabs");
+
+    const tabs = Array.from(
+        document.querySelectorAll("[data-si-tab]")
+    );
+
+    const panels = Array.from(
+        document.querySelectorAll("[data-si-panel]")
+    );
+
+    const charts = [];
+
+    let histogramsCreated = false;
+
+
+    function createHistograms() {
+
+        if (histogramsCreated) {
+            return;
+        }
+
+        const source = document.getElementById(
+            "si-histogram-data"
+        );
+
+        if (!source) {
+            return;
+        }
+
+        if (typeof Chart === "undefined") {
+
+            document.querySelectorAll(
+                ".si-chart"
+            ).forEach(function (container) {
+
+                container.textContent =
+                    "Histogram library unavailable. " +
+                    "Scientific statistics remain available.";
+
+            });
+
+            return;
+
+        }
+
+        const channels = JSON.parse(source.textContent);
+
+        channels.forEach(function (channel, index) {
+
+            const canvas = document.getElementById(
+                "si-histogram-" + (index + 1)
+            );
+
+            if (!canvas) {
+                return;
+            }
+
+            const levels = Math.pow(
+                2,
+                channel.bit_depth
+            );
+
+            const binCount = Math.min(
+                256,
+                levels
+            );
+
+            const binWidth = Math.ceil(
+                levels / binCount
+            );
+
+            const frequencies = new Array(
+                binCount
+            ).fill(0);
+
+            channel.histogram.forEach(function (entry) {
+
+                const bin = Math.min(
+                    binCount - 1,
+                    Math.floor(
+                        entry.intensity / binWidth
+                    )
+                );
+
+                frequencies[bin] += entry.frequency;
+
+            });
+
+            const labels = frequencies.map(
+                function (_, bin) {
+
+                    const start = bin * binWidth;
+
+                    const end = Math.min(
+                        levels - 1,
+                        start + binWidth - 1
+                    );
+
+                    return start === end
+                        ? String(start)
+                        : start + "–" + end;
+
+                }
+            );
+
+            const chart = new Chart(canvas, {
+
+                type: "bar",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [{
+
+                        label: channel.channel +
+                            " pixel frequency",
+
+                        data: frequencies,
+
+                        backgroundColor:
+                            "rgba(8, 145, 178, 0.65)",
+
+                        borderColor: "#0e7490",
+
+                        borderWidth: 1,
+
+                        barPercentage: 1,
+
+                        categoryPercentage: 1
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    animation: false,
+
+                    scales: {
+
+                        x: {
+
+                            title: {
+
+                                display: true,
+
+                                text: "Digital intensity"
+
+                            },
+
+                            ticks: {
+
+                                maxTicksLimit: 12
+
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            title: {
+
+                                display: true,
+
+                                text: "Pixel frequency"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+            charts.push(chart);
+
+        });
+
+        histogramsCreated = true;
+
+    }
+
+
+    function activateTab(name, focusTab) {
+
+        tabs.forEach(function (tab) {
+
+            const active = tab.dataset.siTab === name;
+
+            tab.classList.toggle(
+                "si-active",
+                active
+            );
+
+            tab.setAttribute(
+                "aria-selected",
+                String(active)
+            );
+
+            tab.tabIndex = active ? 0 : -1;
+
+            if (active && focusTab) {
+                tab.focus();
+            }
+
+        });
+
+        panels.forEach(function (panel) {
+
+            panel.hidden =
+                panel.dataset.siPanel !== name;
+
+        });
+
+        if (name === "intensity") {
+
+            window.requestAnimationFrame(function () {
+
+                createHistograms();
+
+                charts.forEach(function (chart) {
+
+                    chart.resize();
+
+                });
+
+            });
+
+        }
+
+    }
+
+
+    if (navigation && tabs.length) {
+
+        navigation.setAttribute(
+            "role",
+            "tablist"
+        );
+
+        tabs.forEach(function (tab, index) {
+
+            tab.setAttribute(
+                "role",
+                "tab"
+            );
+
+            tab.addEventListener(
+                "click",
+                function () {
+
+                    activateTab(
+                        tab.dataset.siTab,
+                        false
+                    );
+
+                }
+            );
+
+            tab.addEventListener(
+                "keydown",
+                function (event) {
+
+                    let next = index;
+
+                    if (event.key === "ArrowRight") {
+
+                        next = (index + 1) % tabs.length;
+
+                    } else if (event.key === "ArrowLeft") {
+
+                        next = (
+                            index - 1 + tabs.length
+                        ) % tabs.length;
+
+                    } else if (event.key === "Home") {
+
+                        next = 0;
+
+                    } else if (event.key === "End") {
+
+                        next = tabs.length - 1;
+
+                    } else {
+
+                        return;
+
+                    }
+
+                    event.preventDefault();
+
+                    activateTab(
+                        tabs[next].dataset.siTab,
+                        true
+                    );
+
+                }
+            );
+
+        });
+
+        panels.forEach(function (panel) {
+
+            panel.setAttribute(
+                "role",
+                "tabpanel"
+            );
+
+            panel.setAttribute(
+                "aria-labelledby",
+                "si-tab-" + panel.dataset.siPanel
+            );
+
+        });
+
+        navigation.hidden = false;
+
+        activateTab("overview", false);
+
+    }
+
+})();
+
+</script>
+
+
+
+<script>
+(function () {
+
+    "use strict";
+
+    const confirmed = document.getElementById(
+        "si-review-confirmed"
+    );
+
+    const manualCount = document.getElementById(
+        "si-manual-count"
+    );
+
+    const reason = document.getElementById(
+        "si-correction-reason"
+    );
+
+    const completeButton = document.getElementById(
+        "si-complete-review"
+    );
+
+    const resetButton = document.getElementById(
+        "si-reset-review"
+    );
+
+    const reviewedCount = document.getElementById(
+        "si-reviewed-count"
+    );
+
+    const adjustment = document.getElementById(
+        "si-count-adjustment"
+    );
+
+    const status = document.getElementById(
+        "si-review-status"
+    );
+
+    if (
+        !confirmed ||
+        !manualCount ||
+        !reason ||
+        !completeButton ||
+        !resetButton ||
+        !reviewedCount ||
+        !adjustment ||
+        !status
+    ) {
+        return;
+    }
+
+    const originalCount = Number(
+        manualCount.dataset.originalCount
+    );
+
+    const maximumCount = Number(manualCount.max);
+
+    let reviewComplete = false;
+
+    function validateReview() {
+
+        const rawValue = manualCount.value.trim();
+        const count = Number(rawValue);
+
+        if (!confirmed.checked) {
+
+            return {
+                valid: false,
+                message: "Confirm that you have reviewed the scientific results."
+            };
+
+        }
+
+        if (
+            rawValue === "" ||
+            !Number.isSafeInteger(count) ||
+            count < 0 ||
+            count > maximumCount
+        ) {
+
+            return {
+                valid: false,
+                message: "Enter a valid whole-number object count within the supported range."
+            };
+
+        }
+
+        if (
+            count !== originalCount &&
+            !reason.value.trim()
+        ) {
+
+            return {
+                valid: false,
+                message: "A reason is required when correcting the automated count."
+            };
+
+        }
+
+        if (reason.value.length > 500) {
+
+            return {
+                valid: false,
+                message: "The correction reason cannot exceed 500 characters."
+            };
+
+        }
+
+        return {
+            valid: true,
+            count: count
+        };
+
+    }
+
+    function invalidateReview() {
+
+        reviewComplete = false;
+
+        reviewedCount.textContent = "Pending";
+        adjustment.textContent = "Pending";
+
+        const validation = validateReview();
+
+        completeButton.disabled = !validation.valid;
+
+        resetButton.disabled = false;
+
+        status.textContent = validation.valid
+            ? "Ready to complete researcher review."
+            : validation.message;
+
+    }
+
+    completeButton.addEventListener(
+        "click",
+        function () {
+
+            const validation = validateReview();
+
+            if (!validation.valid) {
+
+                invalidateReview();
+                return;
+
+            }
+
+            const count = validation.count;
+
+            const difference = count - originalCount;
+
+            reviewedCount.textContent = String(count);
+
+            adjustment.textContent =
+                difference > 0
+                    ? "+" + difference
+                    : String(difference);
+
+            reviewComplete = true;
+
+            status.textContent =
+                difference === 0
+                    ? "Researcher review complete. Automated count confirmed."
+                    : "Researcher review complete. Manual correction recorded on this page.";
+
+            completeButton.disabled = true;
+
+            resetButton.disabled = false;
+
+        }
+    );
+
+    resetButton.addEventListener(
+        "click",
+        function () {
+
+            confirmed.checked = false;
+
+            manualCount.value = String(originalCount);
+
+            reason.value = "";
+
+            invalidateReview();
+
+            status.textContent =
+                "Researcher review pending.";
+
+            resetButton.disabled = true;
+
+        }
+    );
+
+    confirmed.addEventListener(
+        "change",
+        invalidateReview
+    );
+
+    manualCount.addEventListener(
+        "input",
+        invalidateReview
+    );
+
+    reason.addEventListener(
+        "input",
+        invalidateReview
+    );
+
+})();
+</script>
+
+{% endblock %}
